@@ -6,7 +6,8 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "CulpritCore"),
+        .executableTarget(name: "Culprit", dependencies: ["CulpritCore"]),
         .executableTarget(name: "probe", dependencies: ["CulpritCore"]),
-        .testTarget(name: "CulpritTests", dependencies: ["CulpritCore"]),
+        .testTarget(name: "CulpritTests", dependencies: ["Culprit", "CulpritCore"]),
     ]
 )
