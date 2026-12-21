@@ -35,7 +35,8 @@ public enum Probe {
     public static func waitUntilQuiet(_ name: String) async -> Bool {
         let deadline = Date().addingTimeInterval(25)
         while Date() < deadline {
-            let rate = await off { traffic(over: 1) }.first { $0.name == name }
+            let apps = await off { traffic(over: 1) }
+            let rate = apps.first { $0.name == name }
             guard (rate?.upMbps ?? 0) + (rate?.downMbps ?? 0) < 0.1 else { continue }
             // Quick replies again mean the queue is empty. If they never come, the app wasn't the cause:
             // either way the full measurement that follows decides.
