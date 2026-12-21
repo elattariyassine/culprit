@@ -4,7 +4,7 @@
 
 <p align="center">Slow internet? Meet the culprit.<br>A native macOS menu bar app that names what's slowing your connection, then proves it.</p>
 
-<p align="center"><a href="https://github.com/elattariyassine/culprit/releases/latest/download/Culprit.zip"><b>Download for macOS</b></a></p>
+<p align="center"><a href="https://github.com/elattariyassine/culprit/releases/latest/download/Culprit.zip"><b>Download for macOS</b></a> · <a href="https://culprit.elattariyassine.me">Website</a></p>
 
 ![Three Culprit panels with sample data: Mail is filling the upload, the connection recovers once Mail is paused, and a network that needs a sign-in](brand/panel.png)
 
