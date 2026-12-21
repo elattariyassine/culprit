@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Culprit: find out why your Mac's internet is slow</title>
+<meta name="description" content="A free Mac menu bar app that names what's slowing your internet: an app, your Wi-Fi, your router, or your provider. Then it proves it.">
+<meta name="theme-color" content="#fff7ec">
+<meta property="og:title" content="Slow internet? Meet the culprit.">
+<meta property="og:description" content="A free Mac menu bar app that names what's slowing your internet, then proves it.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root {
+  --paper: #fff7ec; --card: #fffdf9; --line: #eaddcb; --ink: #2a1a2e; --muted: #6d5a68;
+  --coral: #e2483b; --coral-ink: #b5301f; --plum: #2a1631;
+  --good: #59d199; --bad: #ff806b;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 17px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { letter-spacing: -.025em; line-height: 1.08; text-wrap: balance; }
+h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 700; }
+p { text-wrap: pretty; }
+
+/* nav */
+header { position: relative; z-index: 3; border-bottom: 1px solid var(--line); background: var(--paper); }
+nav { display: flex; align-items: center; height: 68px; gap: 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -.02em; text-decoration: none; margin-right: auto; }
+.brand img { width: 38px; height: 38px; }
+nav a:not(.brand, .btn) { text-decoration: none; font-size: 15px; font-weight: 500; }
+nav a:not(.brand, .btn):hover { color: var(--coral-ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 20px; border-radius: 11px; font: 600 16px var(--font); text-decoration: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; transition: transform .15s, background .15s; }
+.btn:hover { background: #fff; transform: translateY(-1px); }
+.btn.dark { background: var(--plum); border-color: var(--plum); color: #fff7ec; }
+.btn.dark:hover { background: #3d2347; }
+.btn svg { width: 17px; height: 17px; }
+nav .btn { min-height: 40px; font-size: 15px; padding: 0 16px; }
+
+/* hero */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.scene { position: absolute; inset: 0 0 0 auto; width: 62%; -webkit-mask: linear-gradient(90deg, transparent, #000 19%); mask: linear-gradient(90deg, transparent, #000 19%); }
+.scene svg { width: 100%; height: 100%; display: block; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 90px; height: 800px; align-items: start; }
+.copy { padding-top: 92px; max-width: 540px; }
+h1 { font-size: clamp(44px, 5.7vw, 72px); font-weight: 750; letter-spacing: -.045em; line-height: 1; }
+h1 em { font-style: normal; color: var(--coral); }
+.lede { margin: 24px 0 30px; font-size: 20px; line-height: 1.5; color: var(--muted); max-width: 460px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.req { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.try { margin-top: 48px; }
+.try p { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 500 14.5px var(--font); cursor: pointer; }
+.chips button:hover { border-color: #cdb9a2; }
+.chips button[aria-pressed=true] { background: #ffe4d8; border-color: var(--coral); color: #8c2417; }
+
+/* scene */
+.wire { fill: none; stroke: #ffd9b8; stroke-width: 2; }
+.pulse { fill: #fff3d9; }
+.w1 .pulse { offset-path: path("M232 668 Q 300 700 352 640"); }
+.w2 .pulse { offset-path: path("M352 640 Q 470 690 590 650 Q 690 690 800 676"); }
+.pulse { animation: travel 2.2s linear infinite; }
+.w2 .pulse { animation-duration: 3.2s; }
+.pulse:nth-of-type(2) { animation-delay: -.75s; } .pulse:nth-of-type(3) { animation-delay: -1.5s; } .pulse:nth-of-type(4) { animation-delay: -2.3s; }
+@keyframes travel { from { offset-distance: 0; } to { offset-distance: 100%; } }
+@keyframes stall { from { offset-distance: 0; opacity: 1; } 45% { opacity: 1; } 60%, to { offset-distance: 42%; opacity: 0; } }
+.hero[data-broken="1"] .w1 .wire, .hero[data-broken="2"] .w2 .wire { stroke: #ff5a45; stroke-dasharray: 2 9; stroke-linecap: round; stroke-width: 3.5; }
+.hero[data-broken="1"] .w1 .pulse, .hero[data-broken="2"] .w2 .pulse { fill: #ff5a45; animation-name: stall; animation-duration: 4s; }
+.hero[data-broken="1"] .w2 .pulse { opacity: 0; animation: none; }
+
+/* app panel */
+.stage { position: relative; padding-top: 52px; }
+.panel { position: relative; width: 372px; max-width: 100%; margin-inline: auto; background: #312e33; color: #f3eff3; border-radius: 14px; box-shadow: 0 0 0 1px #0007, inset 0 0 0 1px #ffffff1f, 0 30px 70px -12px #1c0a22b0; font-size: 12px; line-height: 1.4; }
+.panel .top { display: flex; align-items: center; gap: 9px; padding: 11px 14px; }
+.panel .top img { width: 32px; height: 32px; }
+.panel .top b { display: block; font-size: 13px; line-height: 1.25; }
+.panel .top span, .dim { color: #b3abb5; }
+.panel button { font: 500 12px var(--font); color: inherit; border: 0; border-radius: 6px; cursor: pointer; background: #67616a; padding: 5px 10px; min-height: 26px; display: inline-flex; align-items: center; gap: 6px; }
+.panel button:hover { background: #777079; }
+.panel button:disabled { opacity: .45; cursor: default; }
+.panel .top button { margin-left: auto; }
+.panel svg.i { width: 1em; height: 1em; flex: none; }
+.body { padding: 0 14px 14px; }
+.verdict { --t: #6db1ff; border-radius: 14px; padding: 14px; background: color-mix(in srgb, var(--t) 11%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 27%, transparent); }
+.verdict.good { --t: var(--good); } .verdict.bad { --t: var(--bad); }
+.verdict > div:first-child { display: flex; gap: 12px; }
+.badge { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; color: var(--t); background: color-mix(in srgb, var(--t) 18%, transparent); }
+.verdict strong { display: block; font-size: 16px; line-height: 1.25; letter-spacing: -.01em; margin-bottom: 4px; }
+.verdict .act { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 11px; }
+.panel .act button { background: #d9503f; color: #fff; font-size: 13px; padding: 6px 12px; min-height: 30px; white-space: nowrap; }
+.verdict.good .act button { background: #2c8a5e; }
+.bar { height: 5px; border-radius: 9px; background: #ffffff1c; margin-top: 13px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 9px; background: #6db1ff; animation: fill var(--d) linear both; }
+@keyframes fill { from { width: 0; } to { width: 95%; } }
+.path { display: flex; margin-top: 16px; text-align: center; font-size: 11px; }
+.node { width: 74px; font-weight: 600; }
+.node > i { width: 42px; height: 42px; margin: 0 auto 4px; border-radius: 50%; background: #ffffff14; display: grid; place-items: center; font-size: 19px; }
+.node small { display: block; font-size: 10px; font-weight: 400; color: #b3abb5; height: 14px; }
+.link { flex: 1; padding-top: 3px; color: var(--good); font-weight: 600; font-variant-numeric: tabular-nums; }
+.link i { display: block; margin: 3px 2px; height: 0; border-top: 2.5px solid; border-radius: 3px; }
+.link.bad { color: var(--bad); } .link.bad i { border-top-style: dotted; border-top-width: 3px; }
+.link.unknown { color: #b3abb5; }
+.link small { font-size: 10px; font-weight: 400; color: #b3abb5; }
+.sec { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #b3abb5; margin: 13px 0 8px; }
+.sec span { font-weight: 400; font-size: 10px; }
+.app { display: grid; grid-template-columns: 20px 1fr 44px 44px; gap: 9px; align-items: center; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.app .ic { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; color: #fff; font-size: 12px; }
+.app div i { display: block; height: 3px; border-radius: 3px; background: #7d767f; margin-top: 3px; transition: width .4s; }
+.app.hot div { font-weight: 600; } .app.hot div i { background: var(--bad); }
+.app > span:nth-last-child(-n+2) { text-align: right; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 11.5px; }
+.checks div { display: flex; align-items: center; gap: 6px; }
+.checks svg { color: var(--good); } .checks span { margin-left: auto; color: #b3abb5; font-variant-numeric: tabular-nums; }
+.checks .no svg, .checks .no span { color: var(--bad); }
+.foot { display: flex; justify-content: space-between; border-top: 1px solid #ffffff17; padding: 6px 8px; }
+.panel .foot button { background: none; color: #b3abb5; }
+.panel .foot button:hover { color: #fff; }
+.cursor { position: absolute; z-index: 5; left: 0; top: 0; width: 24px; opacity: 0; pointer-events: none; transition: transform .8s cubic-bezier(.4, 0, .2, 1), opacity .3s; filter: drop-shadow(0 2px 3px #0007); }
+.cursor.on { opacity: 1; } .cursor.press svg { transform: scale(.8); } .cursor svg { display: block; transition: transform .12s; }
+.tour { position: absolute; right: 24px; bottom: 20px; z-index: 4; min-height: 36px; padding: 0 13px; border-radius: 9px; border: 1px solid #ffffff33; background: #2a1631cc; color: #fff7ec; font: 500 13px var(--font); cursor: pointer; }
+
+/* sections */
+.three { display: grid; grid-template-columns: repeat(3, 1fr); padding: 46px 0; }
+.three > div { padding: 4px 34px; border-left: 1px solid var(--line); }
+.three > div:first-child { padding-left: 0; border: 0; }
+.three h3 { font-size: 19px; margin-bottom: 8px; letter-spacing: -.015em; }
+.three p, .sub { color: var(--muted); }
+section { border-top: 1px solid var(--line); padding: 92px 0; }
+.sub { margin-top: 16px; font-size: 18px; max-width: 36em; }
+.proof .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 80px; align-items: center; }
+.chart { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+.chart h3 { font-size: 17px; letter-spacing: -.01em; }
+.chart figcaption { font-size: 14px; color: var(--muted); margin-top: 20px; }
+.m { margin-top: 22px; }
+.m b { font-size: 14px; font-weight: 600; }
+.m div { display: grid; grid-template-columns: 62px 1fr 74px; align-items: center; gap: 12px; margin-top: 7px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.m div > :last-child { text-align: right; font-weight: 600; }
+.m i { height: 12px; border-radius: 4px; background: var(--coral); min-width: 3px; }
+.m div + div i { background: #2f8f63; }
+.reasons { margin-top: 44px; width: 100%; border-collapse: collapse; }
+.reasons th { text-align: left; font-size: 14px; font-weight: 600; color: var(--muted); padding: 0 24px 12px 0; }
+.reasons td { border-top: 1px solid var(--line); padding: 20px 24px 20px 0; vertical-align: top; }
+.reasons td:first-child { font-weight: 650; font-size: 18px; letter-spacing: -.01em; width: 32%; }
+.reasons td:nth-child(2) { color: var(--muted); width: 42%; }
+.private { background: var(--plum); color: #fff1e2; border: 0; }
+.private .sub { color: #d9c3d2; }
+.private ul { list-style: none; padding: 0; margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+.private li b { display: block; font-size: 18px; margin-bottom: 6px; } .private li { color: #d9c3d2; } .private li b { color: #fff1e2; }
+.faq .wrap { display: grid; grid-template-columns: 1fr 1.6fr; gap: 60px; }
+details { border-top: 1px solid var(--line); } details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; list-style: none; padding: 20px 0; font-weight: 600; font-size: 18px; display: flex; justify-content: space-between; gap: 20px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-weight: 400; font-size: 24px; line-height: 1; color: var(--coral-ink); }
+details[open] summary::after { content: "\2013"; }
+details p { color: var(--muted); padding: 0 40px 22px 0; }
+.end { text-align: center; background: linear-gradient(var(--paper), #ffdfc8); }
+.end .cta { justify-content: center; margin-top: 28px; }
+footer { padding: 28px 0; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+@media (max-width: 1000px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); height: auto; gap: 0; }
+  .copy { padding-top: 56px; max-width: 620px; }
+  .try { margin-top: 36px; }
+  .scene { width: 100%; top: auto; bottom: 0; height: 830px; -webkit-mask: linear-gradient(transparent, #000 24%); mask: linear-gradient(transparent, #000 24%); }
+  .stage { height: 810px; padding-top: 44px; }
+  .proof .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+}
+@media (max-width: 720px) {
+  .wrap { width: calc(100% - 36px); }
+  nav { gap: 18px; } nav a:not(.brand, .btn) { display: none; }
+  .three, .private ul { grid-template-columns: 1fr; gap: 28px; }
+  .three > div { padding: 0; border: 0; }
+  section { padding: 64px 0; }
+  .chart { padding: 20px; }
+  .cta .btn { flex: 1 1 100%; }
+  .reasons thead { display: none; } .reasons tr { display: block; border-top: 1px solid var(--line); padding: 18px 0; }
+  .reasons td, .reasons td:first-child, .reasons td:nth-child(2) { display: block; width: auto; border: 0; padding: 0 0 6px; }
+  .tour { right: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before { animation: none !important; transition: none !important; }
+  .pulse, .tour { display: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="wifi" viewBox="0 0 24 24"><path d="M2.5 9.500a13.500 13.500 0 0 1 19 0M6.500 13.700a8 8 0 0 1 11 0M12 18.500v.01"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18"/></symbol>
+    <symbol id="chain" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/></symbol>
+    <symbol id="mac" viewBox="0 0 24 24"><path d="M5 5h14v11H5zM2 19h20"/></symbol>
+    <symbol id="router" viewBox="0 0 24 24"><path d="M3 14h18v6H3zM7 17h.01M11 17h.01M12 14v-3M8 8a5.500 5.500 0 0 1 8 0M5.500 5a9 9 0 0 1 13 0"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><path d="M9 9h11v12H9zM5 15H4V3h11v2"/></symbol>
+    <symbol id="yes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></symbol>
+    <symbol id="no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></symbol>
+    <symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  </defs>
+</svg>
+<style>symbol { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }</style>
+
+<header><nav class="wrap" aria-label="Main">
+  <a class="brand" href="#top"><img src="logo.svg" alt="">Culprit</a>
+  <a href="#proof">The proof</a><a href="#reasons">What it finds</a><a href="#questions">Questions</a>
+  <a class="btn dark" href="https://github.com/elattariyassine/culprit/releases/latest/download/Culprit.zip">Download</a>
+</nav></header>
+
+<main id="top">
+<div class="hero" data-broken="0">
+  <div class="scene" aria-hidden="true">
+    <svg viewBox="0 0 900 800" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c9"/><stop offset=".38" stop-color="#ffc48f"/><stop offset=".7" stop-color="#f98a63"/><stop offset="1" stop-color="#d9544c"/></linearGradient>
+        <radialGradient id="halo"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset="1" stop-color="#fff0c4" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="900" height="800" fill="url(#sky)"/>
+      <circle cx="690" cy="300" r="300" fill="url(#halo)"/><circle cx="690" cy="300" r="118" fill="#fff4d2"/>
+      <g fill="#fff1d6" opacity=".55"><path d="M60 178q60-26 122-6 50-22 98 6z"/><path d="M640 120q50-20 98-3 42-14 82 5z"/><path d="M180 330q46-18 92-4 40-12 76 4z"/></g>
+      <path d="M0 520L90 448 150 484 262 372 330 436 402 398 520 500 604 440 700 506 800 430 900 498V800H0z" fill="#e8705a"/>
+      <path d="M262 372l34 32-20 8-16-12-22 18-14-8zM800 430l32 23-22 4-12-8-22 14-8-6z" fill="#ffd9b0" opacity=".75"/>
+      <path d="M0 590Q120 520 250 562T520 552T760 560T900 536V800H0z" fill="#b8444f"/>
+      <path d="M0 662Q160 590 330 630T640 618T900 640V800H0z" fill="#722c4a"/>
+      <!-- the town: the internet -->
+      <g fill="#4d1e3c"><path d="M770 676v-44h18v-22h14v22h12v-52h20v36h16v-14h22v32h28v42z"/><path d="M822 580l10-18 2 18z"/></g>
+      <g fill="#ffd98a"><path d="M776 640h5v6h-5zM792 618h4v6h-4zM820 590h5v7h-5zM820 608h5v7h-5zM842 626h5v6h-5zM858 612h5v7h-5zM878 646h5v6h-5z"/></g>
+      <path d="M0 728Q180 664 380 700T900 684V800H0z" fill="#451a3a"/>
+      <!-- the house: your Mac -->
+      <g transform="translate(114 0)"><path d="M62 716v-40l42-30 42 30v40z" fill="#2a1029"/><path d="M52 680l52-38 52 38" fill="none" stroke="#2a1029" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M92 682h26v20H92z" fill="#ffd98a"/><path d="M118 646v24" stroke="#2a1029" stroke-width="4"/></g>
+      <!-- the mast: your router -->
+      <g stroke="#2a1029" stroke-width="4" fill="none" stroke-linecap="round"><path d="M352 636L334 726M352 636L370 726M341 690h22M345 668h14M337 710l28-20M341 690l20-20"/><path d="M590 646v80M576 654h28"/></g>
+      <circle cx="352" cy="632" r="6" fill="#ff8a6b"/>
+      <g class="w1"><path class="wire" d="M232 668Q300 700 352 640"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/></g>
+      <g class="w2"><path class="wire" d="M352 640Q470 690 590 650Q690 690 800 676"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/></g>
+      <path d="M0 772Q240 722 470 752T900 738V800H0z" fill="#260e27"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div class="copy">
+      <h1>Slow internet? Meet&nbsp;the <em>culprit.</em></h1>
+      <p class="lede">A Mac menu bar app that names what's slowing you down: an app, your Wi-Fi, your router or your provider. Then it proves it.</p>
+      <div class="cta">
+        <a class="btn dark" href="https://github.com/elattariyassine/culprit/releases/latest/download/Culprit.zip"><svg class="i" aria-hidden="true"><use href="#dl"/></svg>Download for Mac</a>
+        <a class="btn" href="https://github.com/elattariyassine/culprit">View the source</a>
+      </div>
+      <p class="req">Free. macOS 14 or later, Apple silicon and Intel.</p>
+      <div class="try">
+        <p id="try">Try it. What's wrong tonight?</p>
+        <div class="chips" role="group" aria-labelledby="try">
+          <button data-case="app">An app is uploading</button><button data-case="wifi">Weak Wi-Fi</button><button data-case="provider">Provider trouble</button><button data-case="site">One site is down</button><button data-case="fine">Nothing</button>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="panel" id="panel" role="region" aria-label="Culprit demo with sample data" tabindex="-1"></div>
+      <div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 2l14 12-6.500.6 3.700 7-2.900 1.400-3.500-7.100L5 20.500z" fill="#111" stroke="#fff" stroke-width="1.500"/></svg></div>
+    </div>
+  </div>
+  <button class="tour" id="tour">Stop demo</button>
+  <p class="sr" role="status" id="say"></p>
+</div>
+
+<div class="wrap three">
+  <div><h3>One sentence, not ten graphs</h3><p>Open it when things feel slow. A few seconds later you know what's wrong and what to do.</p></div>
+  <div><h3>It checks its own answer</h3><p>Culprit pauses the suspect and measures again. If nothing improves, the app is cleared and runs on.</p></div>
+  <div><h3>Ready for your provider</h3><p>If it's their fault, copy a plain text report with the numbers their support will ask for.</p></div>
+</div>
+
+<section class="proof" id="proof"><div class="wrap">
+  <div><h2>Suspicion is cheap. Culprit gets proof.</h2>
+    <p class="sub">A busy app isn't always the guilty one. So press Pause, and Culprit freezes the app, waits for its leftover data to clear, and measures again.</p>
+    <p class="sub">If your connection recovers, the app stays paused until you say so. Your call can go on while the upload waits.</p></div>
+  <figure class="chart"><h3>A real upload jam, before and after the pause</h3>
+    <div class="m"><b>Fastest reply</b><div><span>Before</span><i style="width:77%"></i><span>880 ms</span></div><div><span>Paused</span><i style="width:3.300%"></i><span>38 ms</span></div></div>
+    <div class="m"><b>9 in 10 replies arrive within</b><div><span>Before</span><i style="width:100%"></i><span>1,137 ms</span></div><div><span>Paused</span><i style="width:9.400%"></i><span>107 ms</span></div></div>
+    <div class="m"><b>Lost on the way</b><div><span>Before</span><i style="width:17%"></i><span>17%</span></div><div><span>Paused</span><i style="width:0"></i><span>0%</span></div></div>
+    <figcaption>One test on one Mac: four large uploads at once, over a phone hotspot.</figcaption></figure>
+</div></section>
+
+<section id="reasons"><div class="wrap">
+  <h2>Seven ways to be slow. Seven different fixes.</h2>
+  <table class="reasons"><thead><tr><th scope="col">What it tells you</th><th scope="col">How it knows</th><th scope="col">What you do</th></tr></thead><tbody>
+    <tr><td>An app is filling your connection</td><td>Replies slow down while one app makes up at least half the traffic.</td><td>Pause it, right from the panel.</td></tr>
+    <tr><td>This network wants you to sign in</td><td>Apple's test page is replaced by another one, and no site answers.</td><td>Open the sign-in page, right from the panel.</td></tr>
+    <tr><td>Your Wi-Fi is weak here</td><td>Data gets lost before the router, and the signal is low.</td><td>Move closer.</td></tr>
+    <tr><td>It's between you and your router</td><td>Same losses, but the signal is good.</td><td>Restart the router, or try a cable.</td></tr>
+    <tr><td>It's beyond your router</td><td>The router answers fast, the internet doesn't, and no app explains it.</td><td>Send your provider the report.</td></tr>
+    <tr><td>Site names are slow to look up</td><td>The connection is fine, but lookups take over half a second.</td><td>Try another DNS server.</td></tr>
+    <tr><td>It's only one site</td><td>Google, GitHub and Apple are tried. One fails, the others answer.</td><td>Wait. It isn't you.</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="private"><div class="wrap">
+  <h2>It watches your connection. Nobody watches you.</h2>
+  <p class="sub">Culprit has no account, no analytics and no server. Results stay on your Mac.</p>
+  <ul><li><b>It sees amounts, not content</b>How much each app sends and receives. Never what, or to whom.</li>
+  <li><b>It only runs when asked</b>A check starts when you open the panel, press Check again or pause an app.</li>
+  <li><b>It says who it contacts</b>Your router, 1.1.1.1, 8.8.8.8, Google, GitHub, Apple, and your DNS server.</li></ul>
+</div></section>
+
+<section class="faq" id="questions"><div class="wrap">
+  <h2>Questions</h2>
+  <div>
+    <details><summary>Is it safe to pause an app?</summary><p>The app freezes where it is and carries on when you resume it. A transfer that waits too long may have to restart. It also resumes when you quit Culprit, when your Mac sleeps or shuts down, and within seconds if Culprit crashes. System services can't be paused.</p></details>
+    <details><summary>macOS says it can't verify Culprit. Why?</summary><p>Culprit isn't notarized by Apple, which needs a paid developer account. Try to open it once, then go to System Settings, Privacy &amp; Security, and choose Open Anyway. You can also read the source and build it yourself.</p></details>
+    <details><summary>Is it a speed test?</summary><p>No. A speed test fills your connection to see how fast it goes. Culprit measures delay and loss, which is what makes calls stutter and pages hang, and uses very little data to do it.</p></details>
+    <details><summary>Can it see my other devices?</summary><p>No. If a phone or a TV is filling the connection, Culprit can only tell you that the trouble is beyond your router and that no app on this Mac explains it.</p></details>
+  </div>
+</div></section>
+
+<section class="end"><div class="wrap"><h2>Next time it's slow, know why.</h2>
+  <div class="cta"><a class="btn dark" href="https://github.com/elattariyassine/culprit/releases/latest/download/Culprit.zip"><svg class="i" aria-hidden="true"><use href="#dl"/></svg>Download for Mac</a></div></div></section>
+</main>
+<footer><div class="wrap"><span>Culprit, by <a href="https://github.com/elattariyassine">Yassine Elattari</a></span><a href="https://github.com/elattariyassine/portwatch">Also by me: Portwatch</a></div></footer>
+
+<script>
+const $ = s => document.querySelector(s), hero = $('.hero'), panel = $('#panel'), cursor = $('#cursor'), tourBtn = $('#tour');
+const icon = n => `<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const MAIL = ['Mail', 'mail', '#2f7ff0', 14.6, .2], SAFARI = ['Safari', 'globe', '#1c9bd8', .1, 1.2], MUSIC = ['Music', 'note', '#e8435a', 0, .3];
+const OK = [['Name lookup', '41 ms'], ['apple.com', '220 ms'], ['github.com', '310 ms'], ['google.com', '240 ms']];
+
+// Same wording and sample numbers as the app's own snapshots.
+const CASES = {
+  app: { broken: 2, tone: 'bad', icon: 'up', title: 'Mail is filling your upload.', text: "It's sending 15 Mbps, and everything else waits behind it. Replies take up to 1140 ms and 17% never arrive.",
+    act: ['pause', 'Pause Mail', 'Freezes its window until you resume it.'], links: [['good', '4 ms', 'none lost'], ['bad', '880 ms', '17% lost']],
+    apps: [MAIL, SAFARI, MUSIC], checks: [['Name lookup', '1.2 s', 1], ['apple.com', 'no answer', 1], ['github.com', '5.8 s', 1], ['google.com', '4.1 s', 1]] },
+  proven: { broken: 0, tone: 'good', icon: 'ok', title: 'It was Mail.', text: 'Your connection recovered as soon as Mail stopped. It stays paused until you resume it or quit Culprit.', act: ['play', 'Resume Mail', ''] },
+  wifi: { broken: 1, tone: 'bad', icon: 'wifi', wifi: 'weak', title: 'Your Wi-Fi is weak here.', text: 'The signal is -81 dBm and data is getting lost before it reaches the router. Move closer to it.',
+    links: [['bad', '48 ms', '25% lost'], ['unknown', '110 ms', '29% lost']], checks: [['Name lookup', '41 ms'], ['apple.com', '2.8 s', 1], ['github.com', '1.9 s', 1], ['google.com', '2.4 s', 1]] },
+  provider: { broken: 2, tone: 'bad', icon: 'globe', title: 'The trouble is beyond your router.', text: "63% of what you send gets no reply. No app on this Mac explains it. It's your provider, or another device using the connection.",
+    links: [['good', '4 ms', 'none lost'], ['bad', '38 ms', '63% lost']], checks: [['Name lookup', '41 ms'], ['apple.com', '4.8 s', 1], ['github.com', 'no answer', 1], ['google.com', '3.2 s', 1]] },
+  site: { broken: 0, tone: 'bad', icon: 'chain', title: "It's only github.com.", text: "Everything else answers normally, so there's nothing to fix on your side.", checks: [OK[0], OK[1], ['github.com', 'no answer', 1], OK[3]] },
+  fine: { broken: 0, tone: 'good', icon: 'ok', title: 'Your connection is fine.', text: 'Fast replies and nothing lost. If one download is slow, the limit is likely on the other end.' },
+};
+const num = v => v < .05 ? '0' : v < 10 ? v.toFixed(1) : v.toFixed(0);
+
+let current = 'app', job = 0, touring = false;
+
+/** busy: null, or { title, text, icon, ms } while a check runs over the previous result */
+function draw(name, busy) {
+  const c = CASES[name], links = c.links || [['good', '4 ms', 'none lost'], ['good', '35 ms', 'none lost']];
+  const apps = c.apps || [SAFARI, MUSIC], top = Math.max(...apps.flatMap(a => [a[3], a[4]]));
+  const focused = panel.contains(document.activeElement);
+  hero.dataset.broken = c.broken;
+  panel.innerHTML = `
+    <div class="top"><img src="logo.svg" alt=""><div><b>Culprit</b><span>${busy ? 'Checking…' : 'Checked just now'}</span></div>
+      <button data-do="check" ${busy ? 'disabled' : ''}>${icon('again')}Check again</button></div>
+    <div class="body">
+      <div class="verdict ${busy ? '' : c.tone}"><div><span class="badge">${icon(busy ? busy.icon : c.icon)}</span><div><strong>${busy ? busy.title : c.title}</strong><span class="dim">${busy ? busy.text : c.text}</span></div></div>
+        ${busy ? `<div class="bar" style="--d:${busy.ms}ms"><i></i></div>` : ''}
+        ${!busy && c.act ? `<div class="act"><button data-do="${c.act[0]}">${icon(c.act[0])}${c.act[1]}</button><span class="dim">${c.act[2]}</span></div>` : ''}</div>
+      <div class="path"><div class="node"><i>${icon('mac')}</i>This Mac<small>Wi-Fi ${c.wifi || 'strong'}</small></div>${link(links[0])}
+        <div class="node"><i>${icon('router')}</i>Router</div>${link(links[1])}<div class="node"><i>${icon('globe')}</i>Internet</div></div>
+      <div class="sec">Using the connection<span>Mbps</span></div>
+      ${apps.map(a => `<div class="app ${name === 'app' && a === MAIL ? 'hot' : ''}"><span class="ic" style="background:${a[2]}">${icon(a[1])}</span><div>${a[0]}<i style="width:${Math.max(2, 100 * Math.max(a[3], a[4]) / top)}%"></i></div><span>↑ ${num(a[3])}</span><span>↓ ${num(a[4])}</span></div>`).join('')}
+      <div class="sec">Answer times</div>
+      <div class="checks">${(c.checks || OK).map(k => `<div class="${k[2] ? 'no' : ''}">${icon(k[2] ? 'no' : 'yes')}${k[0]}<span>${k[1]}</span></div>`).join('')}</div>
+    </div>
+    <div class="foot"><button data-do="copy">${icon('copy')}Copy report</button></div>`;
+  if (focused) (panel.querySelector('.act button') || panel).focus({ preventScroll: true });
+  for (const b of document.querySelectorAll('.chips button')) b.setAttribute('aria-pressed', b.dataset.case === (name === 'proven' ? 'app' : name));
+}
+const link = l => `<div class="link ${l[0]}">${l[1]}<i></i><small>${l[2]}</small></div>`;
+
+const checking = ms => ({ title: 'Checking your connection…', text: 'Timing your router and the internet, and seeing which apps use the connection.', icon: 'wave', ms });
+const proving = ms => ({ title: 'Mail is paused. Checking again…', text: "If the connection recovers without it, that's the cause.", icon: 'pause', ms });
+
+/** Each run gets a ticket; a newer one makes every older step stop at its next pause. */
+const begin = () => { const id = ++job; return async ms => { await wait(ms); if (id !== job) throw 'stopped'; }; };
+async function check(name, step, ms = 1700) { draw(current, checking(ms)); await step(ms); current = name; draw(name); }
+async function prove(step, ms = 2200) { draw('app', proving(ms)); await step(ms); current = 'proven'; draw('proven'); }
+
+async function point(selector, step) {
+  const target = panel.querySelector(selector).getBoundingClientRect(), base = cursor.parentElement.getBoundingClientRect();
+  cursor.classList.add('on');
+  cursor.style.transform = `translate(${target.left - base.left + target.width * .55}px, ${target.top - base.top + target.height * .5}px)`;
+  await step(950);
+  cursor.classList.add('press'); await step(160); cursor.classList.remove('press');
+}
+async function tour() {
+  touring = true; tourBtn.textContent = 'Stop demo';
+  const step = begin();
+  try {
+    for (;;) {
+      await check('app', step); await step(2300);
+      await point('[data-do=pause]', step); await prove(step); await step(900); cursor.classList.remove('on'); await step(2600);
+      await check('wifi', step); await step(3400);
+      await check('provider', step); await step(1600);
+      await point('[data-do=copy]', step); copied(); await step(1900); cursor.classList.remove('on'); await step(900);
+      await check('site', step); await step(3000);
+      await check('fine', step); await step(3000);
+    }
+  } catch (e) { if (e !== 'stopped') throw e; }
+}
+function stop() { job++; touring = false; tourBtn.textContent = 'Play demo'; cursor.classList.remove('on', 'press'); }
+function copied() { const b = panel.querySelector('[data-do=copy]'); b.innerHTML = icon('ok') + 'Copied'; }
+
+/** Something the visitor asked for: stop the tour, run it, and say the result. */
+async function act(run) {
+  stop();
+  try { await run(begin()); $('#say').textContent = CASES[current].title + ' ' + CASES[current].text; } catch (e) { if (e !== 'stopped') throw e; }
+}
+$('.chips').addEventListener('click', e => { const name = e.target.dataset.case; if (name) act(step => check(name, step, 1300)); });
+panel.addEventListener('click', e => {
+  const what = e.target.closest('button')?.dataset.do;
+  if (what === 'check') act(step => check(current, step));
+  if (what === 'pause') act(step => prove(step));
+  if (what === 'play') act(step => check('app', step));
+  if (what === 'copy') { stop(); draw(current); copied(); $('#say').textContent = 'Demo: the report would now be on your clipboard.'; }
+});
+tourBtn.addEventListener('click', () => { if (touring) { stop(); draw(current); } else tour(); });
+
+draw('app');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // Play only while visible, and never restart after the visitor took over.
+  let started = false;
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && (!started || touring)) { started = true; tour(); }
+    else if (!e.isIntersecting && touring) { job++; cursor.classList.remove('on', 'press'); }
+  }, { threshold: .3 }).observe(panel);
+}
+</script>
+</body>
+</html>
