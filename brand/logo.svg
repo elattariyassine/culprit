@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2440"/><stop offset="1" stop-color="#160D1C"/></linearGradient>
+    <linearGradient id="hot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A6B"/><stop offset="1" stop-color="#F2473F"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FF6B57" stop-opacity="0.45"/><stop offset="1" stop-color="#FF6B57" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g transform="translate(100 100) scale(0.8047)">
+    <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+    <rect x="1.5" y="1.5" width="1021" height="1021" rx="226.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="3"/>
+    <!-- a line-up of signal bars: one of them did it -->
+    <circle cx="600" cy="500" r="330" fill="url(#glow)"/>
+    <g fill="#F6EBDD">
+      <rect x="190" y="520" width="116" height="270" rx="58"/>
+      <rect x="366" y="430" width="116" height="360" rx="58"/>
+      <rect x="718" y="470" width="116" height="320" rx="58"/>
+    </g>
+    <rect x="542" y="400" width="116" height="390" rx="58" fill="url(#hot)"/>
+    <circle cx="600" cy="286" r="66" fill="url(#hot)"/>
+  </g>
+</svg>
