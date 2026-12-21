@@ -10,14 +10,14 @@ enum Snapshot {
         guard let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count else { return false }
         let folder = URL(fileURLWithPath: args[i + 1])
         Task { @MainActor in
-            for (name, sample, setUp) in states {
+            for state in states {
                 for dark in [false, true] {
                     let model = Model()
-                    model.sample = sample
-                    model.verdict = sample.map { diagnose($0) }
+                    model.sample = state.sample
+                    model.verdict = state.sample.map { diagnose($0) }
                     model.checkedAt = Date()  // also keeps the panel from starting a real check
-                    setUp(model)
-                    await render(model, dark: dark, to: folder.appending(path: "\(name)-\(dark ? "dark" : "light").png"))
+                    state.setUp(model)
+                    await render(model, dark: dark, to: folder.appending(path: "\(state.name)-\(dark ? "dark" : "light").png"))
                 }
             }
             exit(0)
@@ -55,17 +55,25 @@ enum Snapshot {
                dnsMs: dns, rssi: rssi, apps: apps)
     }
 
-    private static let states: [(String, Sample?, (Model) -> Void)] = [
-        ("first-check", nil, { $0.phase = .checking; $0.startedAt = Date().addingTimeInterval(-3) }),
-        ("healthy", sample(), { _ in }),
-        ("app", sample(net: ping(880, loss: 0.17, jitter: 260), sites: [4.1, 5.8, nil], dns: 1187, apps: [mail, safari, music]), { _ in }),
-        ("app-confirmed", sample(), { $0.pausedApp = "Mail"; $0.proof = .confirmed("Mail") }),
-        ("app-cleared", sample(net: ping(60, loss: 0.55, jitter: 40), sites: [2.4, 3.1, 2.2]), { $0.proof = .cleared("Mail") }),
-        ("weak-wifi", sample(router: ping(48, loss: 0.25, jitter: 90), net: ping(110, loss: 0.3), sites: [2.4, 1.9, 2.8], rssi: -81), { _ in }),
-        ("beyond-router", sample(net: ping(38, loss: 0.62), sites: [3.2, nil, 4.8]), { _ in }),
-        ("dns", sample(dns: nil), { _ in }),
-        ("site", sample(sites: [0.24, nil, 0.22]), { _ in }),
-        ("sign-in", Sample(signIn: true, router: ping(6), internet: [ping(1, loss: 1), ping(1, loss: 1)], sites: ["google.com": nil, "github.com": nil, "apple.com": nil], dnsMs: 38, rssi: -55, apps: []), { _ in }),
-        ("offline", .offline, { _ in }),
+    // A struct, not a tuple: Swift 6.1 crashes on a list of tuples holding optionals made from calls.
+    private struct State {
+        let name: String, sample: Sample?, setUp: (Model) -> Void
+        init(_ name: String, _ sample: Sample?, setUp: @escaping (Model) -> Void = { _ in }) {
+            self.name = name; self.sample = sample; self.setUp = setUp
+        }
+    }
+
+    private static let states: [State] = [
+        State("first-check", nil) { $0.phase = .checking; $0.startedAt = Date().addingTimeInterval(-3) },
+        State("healthy", sample()),
+        State("app", sample(net: ping(880, loss: 0.17, jitter: 260), sites: [4.1, 5.8, nil], dns: 1187, apps: [mail, safari, music])),
+        State("app-confirmed", sample()) { $0.pausedApp = "Mail"; $0.proof = .confirmed("Mail") },
+        State("app-cleared", sample(net: ping(60, loss: 0.55, jitter: 40), sites: [2.4, 3.1, 2.2])) { $0.proof = .cleared("Mail") },
+        State("weak-wifi", sample(router: ping(48, loss: 0.25, jitter: 90), net: ping(110, loss: 0.3), sites: [2.4, 1.9, 2.8], rssi: -81)),
+        State("beyond-router", sample(net: ping(38, loss: 0.62), sites: [3.2, nil, 4.8])),
+        State("dns", sample(dns: nil)),
+        State("site", sample(sites: [0.24, nil, 0.22])),
+        State("sign-in", Sample(signIn: true, router: ping(6), internet: [ping(1, loss: 1), ping(1, loss: 1)], sites: ["google.com": nil, "github.com": nil, "apple.com": nil], dnsMs: 38, rssi: -55, apps: [])),
+        State("offline", .offline),
     ]
 }
