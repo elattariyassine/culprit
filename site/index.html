@@ -51,11 +51,11 @@ nav a:not(.brand, .btn):hover { color: var(--coral-ink); }
 nav .btn { min-height: 40px; font-size: 15px; padding: 0 16px; }
 
 /* hero */
-.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
-.scene { position: absolute; inset: 0 0 0 auto; width: 62%; -webkit-mask: linear-gradient(90deg, transparent, #000 19%); mask: linear-gradient(90deg, transparent, #000 19%); }
+.hero { --hero: max(700px, 100vh - 69px); --hero: max(700px, 100svh - 69px); position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.scene { position: absolute; inset: 0 0 0 auto; width: 62%; min-width: calc(var(--hero) * 1.125); }
 .scene svg { width: 100%; height: 100%; display: block; }
-.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 90px; height: 800px; align-items: start; }
-.copy { padding-top: 92px; max-width: 540px; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 90px; height: var(--hero); align-items: start; }
+.copy { padding-top: clamp(56px, 11vh, 150px); max-width: 540px; }
 h1 { font-size: clamp(44px, 5.7vw, 72px); font-weight: 750; letter-spacing: -.045em; line-height: 1; }
 h1 em { font-style: normal; color: var(--coral); }
 .lede { margin: 24px 0 30px; font-size: 20px; line-height: 1.5; color: var(--muted); max-width: 460px; }
@@ -82,8 +82,14 @@ h1 em { font-style: normal; color: var(--coral); }
 .hero[data-broken="1"] .w1 .pulse, .hero[data-broken="2"] .w2 .pulse { fill: #ff5a45; animation-name: stall; animation-duration: 4s; }
 .hero[data-broken="1"] .w2 .pulse { opacity: 0; animation: none; }
 
+/* Beside the text, the sky fades out and each hill slopes down to the ground, so no dark color fades into the paper */
+@media (min-width: 1001px) {
+  .sky { mask: url(#fade); }
+  .far { clip-path: url(#s1); } .mid { clip-path: url(#s2); } .near { clip-path: url(#s3); } .home { clip-path: url(#s4); } .front { clip-path: url(#s5); }
+}
+
 /* app panel */
-.stage { position: relative; padding-top: 52px; }
+.stage { position: relative; padding-top: clamp(32px, 6.3vh, 110px); }
 .panel { position: relative; width: 372px; max-width: 100%; margin-inline: auto; background: #312e33; color: #f3eff3; border-radius: 14px; box-shadow: 0 0 0 1px #0007, inset 0 0 0 1px #ffffff1f, 0 30px 70px -12px #1c0a22b0; font-size: 12px; line-height: 1.4; }
 .panel .top { display: flex; align-items: center; gap: 9px; padding: 11px 14px; }
 .panel .top img { width: 32px; height: 32px; }
@@ -104,7 +110,7 @@ h1 em { font-style: normal; color: var(--coral); }
 .panel .act button { background: #d9503f; color: #fff; font-size: 13px; padding: 6px 12px; min-height: 30px; white-space: nowrap; }
 .verdict.good .act button { background: #2c8a5e; }
 .bar { height: 5px; border-radius: 9px; background: #ffffff1c; margin-top: 13px; overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 9px; background: #6db1ff; animation: fill var(--d) linear both; }
+.bar i { display: block; height: 100%; border-radius: 9px; background: #6db1ff; animation: fill var(--d) linear var(--at) both; }
 @keyframes fill { from { width: 0; } to { width: 95%; } }
 .path { display: flex; margin-top: 16px; text-align: center; font-size: 11px; }
 .node { width: 74px; font-weight: 600; }
@@ -114,6 +120,7 @@ h1 em { font-style: normal; color: var(--coral); }
 .link i { display: block; margin: 3px 2px; height: 0; border-top: 2.5px solid; border-radius: 3px; }
 .link.bad { color: var(--bad); } .link.bad i { border-top-style: dotted; border-top-width: 3px; }
 .link.unknown { color: #b3abb5; }
+.todo { background: #ffffff0f; border-radius: 5px; } .todo > * { visibility: hidden; }
 .link small { font-size: 10px; font-weight: 400; color: #b3abb5; }
 .sec { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #b3abb5; margin: 13px 0 8px; }
 .sec span { font-weight: 400; font-size: 10px; }
@@ -124,7 +131,7 @@ h1 em { font-style: normal; color: var(--coral); }
 .app > span:nth-last-child(-n+2) { text-align: right; }
 .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 11.5px; }
 .checks div { display: flex; align-items: center; gap: 6px; }
-.checks svg { color: var(--good); } .checks span { margin-left: auto; color: #b3abb5; font-variant-numeric: tabular-nums; }
+.checks b { font-weight: inherit; } .checks svg { color: var(--good); } .checks span { margin-left: auto; color: #b3abb5; font-variant-numeric: tabular-nums; }
 .checks .no svg, .checks .no span { color: var(--bad); }
 .foot { display: flex; justify-content: space-between; border-top: 1px solid #ffffff17; padding: 6px 8px; }
 .panel .foot button { background: none; color: #b3abb5; }
@@ -175,9 +182,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 @media (max-width: 1000px) {
   .hero .wrap { grid-template-columns: minmax(0, 1fr); height: auto; gap: 0; }
   .copy { padding-top: 56px; max-width: 620px; }
-  .try { margin-top: 36px; }
-  .scene { width: 100%; top: auto; bottom: 0; height: 830px; -webkit-mask: linear-gradient(transparent, #000 24%); mask: linear-gradient(transparent, #000 24%); }
-  .stage { height: 810px; padding-top: 44px; }
+  .try { margin-top: 36px; scroll-margin-top: 14px; }
+  .scene { width: 100%; min-width: 0; top: auto; bottom: 0; height: 830px; -webkit-mask: linear-gradient(transparent, #000 24%); mask: linear-gradient(transparent, #000 24%); }
+  .stage { height: 800px; padding-top: 24px; }
   .proof .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
 }
 @media (max-width: 720px) {
@@ -191,6 +198,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   .reasons thead { display: none; } .reasons tr { display: block; border-top: 1px solid var(--line); padding: 18px 0; }
   .reasons td, .reasons td:first-child, .reasons td:nth-child(2) { display: block; width: auto; border: 0; padding: 0 0 6px; }
   .tour { right: 18px; }
+}
+@media (pointer: coarse), (max-width: 720px) {
+  .brand, .chips button, .panel button, .panel .act button, nav .btn, .tour { min-height: 44px; }
+  .panel button { padding-inline: 12px; }
+  footer a { display: inline-block; padding: 11px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -237,18 +249,25 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c9"/><stop offset=".38" stop-color="#ffc48f"/><stop offset=".7" stop-color="#f98a63"/><stop offset="1" stop-color="#d9544c"/></linearGradient>
         <radialGradient id="halo"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset="1" stop-color="#fff0c4" stop-opacity="0"/></radialGradient>
+        <linearGradient id="ramp"><stop offset="0" stop-color="#000"/><stop offset=".34" stop-color="#fff"/></linearGradient>
+        <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="800"><rect width="900" height="800" fill="url(#ramp)"/></mask>
+        <clipPath id="s1"><path d="M130 800L262 372V0H900V800z"/></clipPath>
+        <clipPath id="s2"><path d="M70 800C170 790 190 560 300 540V0H900V800z"/></clipPath>
+        <clipPath id="s3"><path d="M40 800C130 790 150 630 270 600V0H900V800z"/></clipPath>
+        <clipPath id="s4"><path d="M10 800C70 790 90 710 190 680V0H900V800z"/></clipPath>
+        <clipPath id="s5"><path d="M0 800C60 796 110 765 190 740V0H900V800z"/></clipPath>
       </defs>
-      <rect width="900" height="800" fill="url(#sky)"/>
+      <g class="sky"><rect width="900" height="800" fill="url(#sky)"/>
       <circle cx="690" cy="300" r="300" fill="url(#halo)"/><circle cx="690" cy="300" r="118" fill="#fff4d2"/>
-      <g fill="#fff1d6" opacity=".55"><path d="M60 178q60-26 122-6 50-22 98 6z"/><path d="M640 120q50-20 98-3 42-14 82 5z"/><path d="M180 330q46-18 92-4 40-12 76 4z"/></g>
-      <path d="M0 520L90 448 150 484 262 372 330 436 402 398 520 500 604 440 700 506 800 430 900 498V800H0z" fill="#e8705a"/>
-      <path d="M262 372l34 32-20 8-16-12-22 18-14-8zM800 430l32 23-22 4-12-8-22 14-8-6z" fill="#ffd9b0" opacity=".75"/>
-      <path d="M0 590Q120 520 250 562T520 552T760 560T900 536V800H0z" fill="#b8444f"/>
-      <path d="M0 662Q160 590 330 630T640 618T900 640V800H0z" fill="#722c4a"/>
+      <g fill="#fff1d6" opacity=".55"><path d="M60 178q60-26 122-6 50-22 98 6z"/><path d="M640 120q50-20 98-3 42-14 82 5z"/><path d="M180 330q46-18 92-4 40-12 76 4z"/></g></g>
+      <g class="far"><path d="M0 520L90 448 150 484 262 372 330 436 402 398 520 500 604 440 700 506 800 430 900 498V800H0z" fill="#e8705a"/>
+      <path d="M262 372l34 32-20 8-16-12-22 18-14-8zM800 430l32 23-22 4-12-8-22 14-8-6z" fill="#ffd9b0" opacity=".75"/></g>
+      <path class="mid" d="M0 590Q120 520 250 562T520 552T760 560T900 536V800H0z" fill="#b8444f"/>
+      <path class="near" d="M0 662Q160 590 330 630T640 618T900 640V800H0z" fill="#722c4a"/>
       <!-- the town: the internet -->
       <g fill="#4d1e3c"><path d="M770 676v-44h18v-22h14v22h12v-52h20v36h16v-14h22v32h28v42z"/><path d="M822 580l10-18 2 18z"/></g>
       <g fill="#ffd98a"><path d="M776 640h5v6h-5zM792 618h4v6h-4zM820 590h5v7h-5zM820 608h5v7h-5zM842 626h5v6h-5zM858 612h5v7h-5zM878 646h5v6h-5z"/></g>
-      <path d="M0 728Q180 664 380 700T900 684V800H0z" fill="#451a3a"/>
+      <path class="home" d="M0 728Q180 664 380 700T900 684V800H0z" fill="#451a3a"/>
       <!-- the house: your Mac -->
       <g transform="translate(114 0)"><path d="M62 716v-40l42-30 42 30v40z" fill="#2a1029"/><path d="M52 680l52-38 52 38" fill="none" stroke="#2a1029" stroke-width="7" stroke-linejoin="round"/>
       <path d="M92 682h26v20H92z" fill="#ffd98a"/><path d="M118 646v24" stroke="#2a1029" stroke-width="4"/></g>
@@ -257,7 +276,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <circle cx="352" cy="632" r="6" fill="#ff8a6b"/>
       <g class="w1"><path class="wire" d="M232 668Q300 700 352 640"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/></g>
       <g class="w2"><path class="wire" d="M352 640Q470 690 590 650Q690 690 800 676"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/></g>
-      <path d="M0 772Q240 722 470 752T900 738V800H0z" fill="#260e27"/>
+      <path class="front" d="M0 772Q240 722 470 752T900 738V800H0z" fill="#260e27"/>
     </svg>
   </div>
   <div class="wrap">
@@ -360,27 +379,28 @@ const CASES = {
 };
 const num = v => v < .05 ? '0' : v < 10 ? v.toFixed(1) : v.toFixed(0);
 
-let current = 'app', job = 0, touring = false;
+let current = 'app', job = 0, touring = false, started = false;
 
-/** busy: null, or { title, text, icon, ms } while a check runs over the previous result */
+/** busy: null, or { title, text, icon, ms, seen } while a check runs. seen: how many of the 3 groups of numbers are in. */
 function draw(name, busy) {
   const c = CASES[name], links = c.links || [['good', '4 ms', 'none lost'], ['good', '35 ms', 'none lost']];
   const apps = c.apps || [SAFARI, MUSIC], top = Math.max(...apps.flatMap(a => [a[3], a[4]]));
+  const seen = busy ? busy.seen : 3, none = ['unknown', '…', '&nbsp;'];
   const focused = panel.contains(document.activeElement);
-  hero.dataset.broken = c.broken;
+  hero.dataset.broken = seen ? c.broken : 0;
   panel.innerHTML = `
     <div class="top"><img src="logo.svg" alt=""><div><b>Culprit</b><span>${busy ? 'Checking…' : 'Checked just now'}</span></div>
       <button data-do="check" ${busy ? 'disabled' : ''}>${icon('again')}Check again</button></div>
     <div class="body">
       <div class="verdict ${busy ? '' : c.tone}"><div><span class="badge">${icon(busy ? busy.icon : c.icon)}</span><div><strong>${busy ? busy.title : c.title}</strong><span class="dim">${busy ? busy.text : c.text}</span></div></div>
-        ${busy ? `<div class="bar" style="--d:${busy.ms}ms"><i></i></div>` : ''}
+        ${busy ? `<div class="bar" style="--d:${busy.ms}ms;--at:${-busy.ms * seen / 4}ms"><i></i></div>` : ''}
         ${!busy && c.act ? `<div class="act"><button data-do="${c.act[0]}">${icon(c.act[0])}${c.act[1]}</button><span class="dim">${c.act[2]}</span></div>` : ''}</div>
-      <div class="path"><div class="node"><i>${icon('mac')}</i>This Mac<small>Wi-Fi ${c.wifi || 'strong'}</small></div>${link(links[0])}
-        <div class="node"><i>${icon('router')}</i>Router</div>${link(links[1])}<div class="node"><i>${icon('globe')}</i>Internet</div></div>
+      <div class="path"><div class="node"><i>${icon('mac')}</i>This Mac<small>Wi-Fi ${seen ? c.wifi || 'strong' : '…'}</small></div>${link(seen ? links[0] : none)}
+        <div class="node"><i>${icon('router')}</i>Router</div>${link(seen ? links[1] : none)}<div class="node"><i>${icon('globe')}</i>Internet</div></div>
       <div class="sec">Using the connection<span>Mbps</span></div>
-      ${apps.map(a => `<div class="app ${name === 'app' && a === MAIL ? 'hot' : ''}"><span class="ic" style="background:${a[2]}">${icon(a[1])}</span><div>${a[0]}<i style="width:${Math.max(2, 100 * Math.max(a[3], a[4]) / top)}%"></i></div><span>↑ ${num(a[3])}</span><span>↓ ${num(a[4])}</span></div>`).join('')}
+      ${apps.map(a => `<div class="app ${seen < 2 ? 'todo' : name === 'app' && a === MAIL ? 'hot' : ''}"><span class="ic" style="background:${a[2]}">${icon(a[1])}</span><div>${a[0]}<i style="width:${Math.max(2, 100 * Math.max(a[3], a[4]) / top)}%"></i></div><span>↑ ${num(a[3])}</span><span>↓ ${num(a[4])}</span></div>`).join('')}
       <div class="sec">Answer times</div>
-      <div class="checks">${(c.checks || OK).map(k => `<div class="${k[2] ? 'no' : ''}">${icon(k[2] ? 'no' : 'yes')}${k[0]}<span>${k[1]}</span></div>`).join('')}</div>
+      <div class="checks">${(c.checks || OK).map(k => `<div class="${seen < 3 ? 'todo' : k[2] ? 'no' : ''}">${icon(k[2] ? 'no' : 'yes')}<b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
     </div>
     <div class="foot"><button data-do="copy">${icon('copy')}Copy report</button></div>`;
   if (focused) (panel.querySelector('.act button') || panel).focus({ preventScroll: true });
@@ -393,8 +413,13 @@ const proving = ms => ({ title: 'Mail is paused. Checking again…', text: "If t
 
 /** Each run gets a ticket; a newer one makes every older step stop at its next pause. */
 const begin = () => { const id = ++job; return async ms => { await wait(ms); if (id !== job) throw 'stopped'; }; };
-async function check(name, step, ms = 1700) { draw(current, checking(ms)); await step(ms); current = name; draw(name); }
-async function prove(step, ms = 2200) { draw('app', proving(ms)); await step(ms); current = 'proven'; draw('proven'); }
+async function run(name, busy, step) {
+  current = name;
+  for (let seen = 0; seen < 4; seen++) { draw(name, { ...busy, seen }); await step(busy.ms / 4); }
+  draw(name);
+}
+const check = (name, step, ms = 1700) => run(name, checking(ms), step);
+const prove = (step, ms = 2200) => run('proven', proving(ms), step);
 
 async function point(selector, step) {
   const target = panel.querySelector(selector).getBoundingClientRect(), base = cursor.parentElement.getBoundingClientRect();
@@ -422,24 +447,37 @@ function stop() { job++; touring = false; tourBtn.textContent = 'Play demo'; cur
 function copied() { const b = panel.querySelector('[data-do=copy]'); b.innerHTML = icon('ok') + 'Copied'; }
 
 /** Something the visitor asked for: stop the tour, run it, and say the result. */
-async function act(run) {
-  stop();
-  try { await run(begin()); $('#say').textContent = CASES[current].title + ' ' + CASES[current].text; } catch (e) { if (e !== 'stopped') throw e; }
+async function act(task) {
+  stop(); started = true;
+  try { await task(begin()); $('#say').textContent = CASES[current].title + ' ' + CASES[current].text; } catch (e) { if (e !== 'stopped') throw e; }
 }
-$('.chips').addEventListener('click', e => { const name = e.target.dataset.case; if (name) act(step => check(name, step, 1300)); });
+$('.chips').addEventListener('click', e => { const name = e.target.dataset.case; if (!name) return;
+  // Stacked layout: bring the buttons to the top so the panel they change is on screen
+  if (matchMedia('(max-width: 1000px)').matches && panel.getBoundingClientRect().bottom > innerHeight) $('.try').scrollIntoView();
+  act(step => check(name, step, 1300));
+});
 panel.addEventListener('click', e => {
   const what = e.target.closest('button')?.dataset.do;
   if (what === 'check') act(step => check(current, step));
   if (what === 'pause') act(step => prove(step));
   if (what === 'play') act(step => check('app', step));
-  if (what === 'copy') { stop(); draw(current); copied(); $('#say').textContent = 'Demo: the report would now be on your clipboard.'; }
+  if (what === 'copy') { stop(); started = true; draw(current); copied(); $('#say').textContent = 'Demo: the report would now be on your clipboard.'; }
 });
 tourBtn.addEventListener('click', () => { if (touring) { stop(); draw(current); } else tour(); });
+
+// A phone can't use the zip, so its buttons send the page to the visitor's Mac. iPads call themselves Macs but have a touch screen.
+if (/iPhone|iPad|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) {
+  const url = $('link[rel=canonical]').href;
+  for (const a of document.querySelectorAll('a[href$=".zip"]')) {
+    a.href = `mailto:?subject=${encodeURIComponent('Culprit for Mac')}&body=${encodeURIComponent(url)}`;
+    a.innerHTML = a.closest('nav') ? 'Send to my Mac' : icon('mac') + 'Send the link to my Mac';
+    if (navigator.share) a.addEventListener('click', e => { e.preventDefault(); navigator.share({ title: 'Culprit for Mac', url }).catch(() => {}); });
+  }
+}
 
 draw('app');
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // Play only while visible, and never restart after the visitor took over.
-  let started = false;
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && (!started || touring)) { started = true; tour(); }
     else if (!e.isIntersecting && touring) { job++; cursor.classList.remove('on', 'press'); }
