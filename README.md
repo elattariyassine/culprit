@@ -70,7 +70,7 @@ open build/Culprit.app
 | `Sources/probe` | The terminal version |
 | `Tests` | Verdict rules, pause safety and the live test |
 | `brand` | Logo and app icon |
-| `site` | The landing page: one static HTML file |
+| `site` | The landing page: static files, no build step. `scene.js` is the 3D scene, `three.js` a trimmed copy of the library |
 
 ## Releasing
 

@@ -54,6 +54,8 @@ nav .btn { min-height: 40px; font-size: 15px; padding: 0 16px; }
 .hero { --hero: max(700px, 100vh - 69px); --hero: max(700px, 100svh - 69px); position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
 .scene { position: absolute; inset: 0 0 0 auto; width: 62%; min-width: calc(var(--hero) * 1.125); }
 .scene svg { width: 100%; height: 100%; display: block; }
+.dots { will-change: transform; } .scene .dots { position: absolute; inset: 0; } .land.dots { position: absolute; bottom: 0; left: 0; }
+.asleep *, .asleep *::before, .asleep *::after { animation-play-state: paused !important; }
 .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 90px; height: var(--hero); align-items: start; }
 .copy { padding-top: clamp(56px, 11vh, 150px); max-width: 540px; }
 h1 { font-size: clamp(44px, 5.7vw, 72px); font-weight: 750; letter-spacing: -.045em; line-height: 1; }
@@ -61,12 +63,20 @@ h1 em { font-style: normal; color: var(--coral); }
 .lede { margin: 24px 0 30px; font-size: 20px; line-height: 1.5; color: var(--muted); max-width: 460px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .req { margin-top: 14px; font-size: 14px; color: var(--muted); }
-.try { margin-top: 48px; }
+.try { margin-top: 48px; max-width: 460px; }
 .try p { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 500 14.5px var(--font); cursor: pointer; }
-.chips button:hover { border-color: #cdb9a2; }
-.chips button[aria-pressed=true] { background: #ffe4d8; border-color: var(--coral); color: #8c2417; }
+.chips { --at: 0; --tone: var(--coral); position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin-inline: calc(32.5px - 12.5%); }
+.chips::before { content: ""; position: absolute; top: 25px; left: 10%; right: 10%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--good) calc(var(--at) * 25%), #dccab5 0); }
+.chips::after { content: ""; position: absolute; top: 22px; left: 10%; width: calc(var(--at) * 20%); height: 8px; margin-left: 4px; background: radial-gradient(circle closest-side, var(--tone) 92%, #0000) right / 8px 8px no-repeat; animation: hop 2.4s ease-in infinite; }
+.chips[data-at="0"]::after { display: none; }
+@keyframes hop { 0% { transform: translateX(-100%); opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 90%, 100% { transform: none; opacity: 0; } }
+.chips button { all: unset; box-sizing: border-box; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 84px; font: 500 14.5px/1.2 var(--font); color: var(--muted); text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .2s; }
+.chips i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--card); border: 1.5px solid var(--line); color: var(--ink); transition: background .3s, border-color .3s, color .3s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.chips svg { width: 22px; height: 22px; }
+.chips button:hover { color: var(--ink); } .chips button:hover i { border-color: #cdb9a2; }
+.chips button:focus-visible i { outline: 3px solid var(--coral); outline-offset: 2px; }
+.chips [aria-pressed=true] { color: var(--coral-ink); font-weight: 650; } .chips [aria-pressed=true] i, .chips [aria-pressed=true]:hover i { background: var(--coral); border-color: var(--coral); color: #fff; transform: scale(1.06); }
+.chips [data-case=fine][aria-pressed=true] { color: #1f7a50; } .chips [data-case=fine][aria-pressed=true] i { background: #2f8f63; border-color: #2f8f63; }
 
 /* scene */
 .wire { fill: none; stroke: #ffd9b8; stroke-width: 2; }
@@ -148,21 +158,77 @@ h1 em { font-style: normal; color: var(--coral); }
 .three p, .sub { color: var(--muted); }
 section { border-top: 1px solid var(--line); padding: 92px 0; }
 .sub { margin-top: 16px; font-size: 18px; max-width: 36em; }
-.proof .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 80px; align-items: center; }
-.chart { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
-.chart h3 { font-size: 17px; letter-spacing: -.01em; }
-.chart figcaption { font-size: 14px; color: var(--muted); margin-top: 20px; }
-.m { margin-top: 22px; }
-.m b { font-size: 14px; font-weight: 600; }
-.m div { display: grid; grid-template-columns: 62px 1fr 74px; align-items: center; gap: 12px; margin-top: 7px; font-size: 14px; font-variant-numeric: tabular-nums; }
-.m div > :last-child { text-align: right; font-weight: 600; }
-.m i { height: 12px; border-radius: 4px; background: var(--coral); min-width: 3px; }
-.m div + div i { background: #2f8f63; }
-.reasons { margin-top: 44px; width: 100%; border-collapse: collapse; }
-.reasons th { text-align: left; font-size: 14px; font-weight: 600; color: var(--muted); padding: 0 24px 12px 0; }
-.reasons td { border-top: 1px solid var(--line); padding: 20px 24px 20px 0; vertical-align: top; }
-.reasons td:first-child { font-weight: 650; font-size: 18px; letter-spacing: -.01em; width: 32%; }
-.reasons td:nth-child(2) { color: var(--muted); width: 42%; }
+.line { display: inline-block; }
+.motion { border: 0; background: none; padding: 0 4px; min-height: 44px; font: 500 14px var(--font); color: inherit; opacity: .75; cursor: pointer; white-space: nowrap; }
+.motion:hover { opacity: 1; }
+
+/* The lineup: who is slowing you down? */
+.proof { background: #1d0f23; color: #fff1e2; border: 0; padding: 84px 0 76px; overflow: hidden; }
+.intro { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 80px; align-items: end; }
+.proof .sub { color: #d9c3d2; margin: 0; }
+.room { position: relative; margin-top: 34px; height: 326px; border-radius: 18px 18px 0 0; overflow: hidden; background: repeating-linear-gradient(#ffffff12 0 1px, transparent 1px 44px), linear-gradient(#33203a, #2a1731 74%, #160a1b 74%); }
+.beam { position: absolute; left: 0; top: -30px; width: 380px; height: 380px; margin-left: -190px; transform: translateX(var(--x, 50%)); transition: transform .9s cubic-bezier(.5, 0, .15, 1); pointer-events: none; will-change: transform; }
+.beam::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#ffe9b8b0, #ffd98a40 70%, #ffd98a26); clip-path: polygon(46% 0, 54% 0, 92% 91%, 8% 91%); filter: blur(5px); }
+.beam::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 14px; height: 52px; border-radius: 50%; background: radial-gradient(closest-side, #ffe3a3a6, #ffe3a300); }
+.suspects { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 860px; margin: auto; }
+.suspect { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: end; padding-bottom: 26px; -webkit-tap-highlight-color: transparent; }
+.suspect:focus-visible .plate { outline: 3px solid #ffb08a; outline-offset: 3px; }
+.suspect svg { width: 148px; height: 178px; overflow: visible; filter: brightness(.78) saturate(.9); transition: filter .5s; transform-origin: 50% 95%; will-change: transform; animation: breathe 3.4s ease-in-out infinite; }
+.suspect.lit svg, .suspect:hover svg { filter: none; }
+.suspect:nth-child(2) svg { animation-delay: -1.2s; } .suspect:nth-child(3) svg { animation-delay: -2.1s; }
+.suspect.lit svg { animation-duration: 1.5s; }
+@keyframes breathe { 50% { transform: scale(1.025, .965); } }
+.suspect .lids { opacity: 0; } .suspect .eyes { transition: opacity .15s; }
+.suspect.paused svg, .still .suspect svg { animation-play-state: paused; }
+.suspect.paused .eyes { opacity: 0; } .suspect.paused .lids { opacity: 1; }
+.suspect.paused svg, .suspect.paused:hover svg { filter: grayscale(.8) brightness(.9); }
+.suspect .halt { opacity: 0; transform: scale(.4); transform-box: fill-box; transform-origin: center; transition: opacity .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.suspect.paused .halt { opacity: 1; transform: none; }
+.suspect .sweat { opacity: 0; } .suspect.lit.guilty:not(.paused) .sweat { animation: sweat 1.5s ease-in infinite; }
+@keyframes sweat { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(34px); } }
+.plate { position: relative; margin-top: 8px; padding: 7px 14px 8px; border-radius: 8px; background: #fff7ec; color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.25; text-align: center; min-width: 118px; transition: background .3s, color .3s; }
+.plate small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.suspect.cleared .plate { background: #bfe8d2; } .suspect.caught .plate { background: var(--coral); color: #fff; } .suspect.caught .plate small { color: #ffe6de; }
+.lie { position: relative; height: 150px; border-radius: 0 0 18px 18px; overflow: hidden; background: #fff7ec; }
+.lie { --tone: #d13c2f; } .lie.calm { --tone: #1f7a50; }
+.lie canvas { position: absolute; left: 0; top: 0; height: 100%; will-change: transform; background: linear-gradient(90deg, #f1dfca 1px, #0000 1px) 0 0 / 30px 100%, linear-gradient(#f1dfca 1px, #0000 1px) 0 0 / 100% calc(100% / 6); }
+.read { position: absolute; inset: 0 0 0 auto; width: var(--read); padding-right: 16px; background: #f6e6d2; display: flex; flex-direction: column; justify-content: center; text-align: right; font-size: 13px; line-height: 1.4; color: #6d5a68; }
+.read b { font-size: 30px; line-height: 1.15; color: var(--tone); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pen { position: absolute; top: 0; right: var(--read); width: 0; height: 0; will-change: transform; }
+.pen::before { content: ""; position: absolute; left: 0; top: -2px; width: 28px; height: 4px; border-radius: 2px; background: var(--tone); } .pen::after { content: ""; position: absolute; left: -5.5px; top: -5.5px; width: 11px; height: 11px; border-radius: 50%; background: var(--tone); }
+.outcome { display: flex; align-items: center; justify-content: space-between; gap: 10px 32px; margin-top: 24px; min-height: 62px; }
+.outcome b { display: block; font-size: 24px; letter-spacing: -.02em; line-height: 1.25; }
+.outcome span { color: #d9c3d2; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin: 26px 0 0; border-top: 1px solid #ffffff22; padding-top: 24px; }
+.facts dt { font-size: 15px; color: #d9c3d2; }
+.facts dd { margin: 4px 0 0; font-size: 26px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.facts dd i { font-style: normal; color: #ff9a86; } .facts dd em { font-style: normal; color: #6fdcaa; transition: opacity .5s; }
+.facts svg.i { width: 18px; height: 18px; margin: 0 8px; opacity: .5; }
+.causes b { font-weight: inherit; }
+.live .facts:not(.known) em { opacity: 0; }
+.note { margin-top: 18px; font-size: 14px; color: #b79db0; }
+
+/* Seven causes: one 3D scene, one sentence, one bar */
+.show { position: relative; margin-top: 36px; height: clamp(600px, 80vh, 740px); border-radius: 22px; overflow: hidden; color: #fff7ec; background: linear-gradient(#1b0d2a, #4a1f4b 26%, #a63d56 44%, #ef7452 58%, #1c0c24 62%); }
+.show canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; }
+.show.ready canvas { opacity: 1; }
+.say { position: absolute; left: 40px; top: 36px; right: 40px; pointer-events: none; }
+.say h3 { font-size: clamp(33px, 4.5vw, 60px); line-height: 1.06; letter-spacing: -.035em; text-shadow: 0 0 30px #1b0d2a99; }
+.say h3 span { display: block; } .say .cure { color: #ffb59f; transition: color .6s; } .fixed .say .cure { color: #86f5bd; }
+.swap .say span { animation: swap .6s cubic-bezier(.2, .8, .2, 1) both; } .swap .say .cure { animation-delay: .1s; }
+@keyframes swap { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
+.dock { position: absolute; left: 20px; right: 20px; bottom: 20px; padding: 14px; border-radius: 22px; background: #1d0f28a6; -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 0 0 1px #ffffff24, 0 18px 50px #12071aa6; }
+.act { display: flex; align-items: center; gap: 6px 18px; min-height: 48px; }
+.act p { flex: 1; line-height: 1.4; } .act .btn { background: var(--coral); border-color: transparent; color: #fff; min-width: 196px; border-radius: 14px; }
+.act .btn:hover { background: #d13c2f; } .fixed .act .btn { background: #ffffff1f; } .fixed .act .btn:hover { background: #ffffff33; }
+.causes { list-style: none; position: relative; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); border-radius: 14px; background: #0000003d; }
+.causes::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(100% / 7); border-radius: 14px; background: #ffffff26; transform: translateX(calc(var(--at, 0) * 100%)); transition: transform .6s cubic-bezier(.3, 1.2, .4, 1); }
+.causes button { all: unset; box-sizing: border-box; position: relative; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 550; color: #ffffffbf; cursor: pointer; transition: color .2s; }
+.causes button:hover, .causes [aria-current=step] { color: #fff; }
+.causes button::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 5px; height: 2px; border-radius: 2px; background: #ffb08a; transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
+.causes button:focus-visible, .show .btn:focus-visible, .show .motion:focus-visible { outline: 3px solid #ffb08a; outline-offset: 2px; border-radius: 14px; }
+.causes svg { width: 18px; height: 18px; flex: none; }
+.still .swap .say span { animation: none; }
 .private { background: var(--plum); color: #fff1e2; border: 0; }
 .private .sub { color: #d9c3d2; }
 .private ul { list-style: none; padding: 0; margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
@@ -174,7 +240,14 @@ summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; font-weight: 400; font-size: 24px; line-height: 1; color: var(--coral-ink); }
 details[open] summary::after { content: "\2013"; }
 details p { color: var(--muted); padding: 0 40px 22px 0; }
-.end { text-align: center; background: linear-gradient(var(--paper), #ffdfc8); }
+.end { text-align: center; background: linear-gradient(var(--paper), #ffd2ae); }
+details { interpolate-size: allow-keywords; }
+details::details-content { height: 0; overflow: clip; transition: height .3s ease, content-visibility .3s allow-discrete; }
+details[open]::details-content { height: auto; }
+.end { position: relative; padding-bottom: 0; }
+.land { display: block; width: 100%; height: max(220px, 20.84vw); margin-top: 20px; }
+.land .pulse { offset-path: path("M202 176 Q 420 262 610 128 Q 820 236 1010 140 Q 1160 210 1302 168"); animation-duration: 7s; }
+.land .pulse:nth-of-type(2) { animation-delay: -1.4s; } .land .pulse:nth-of-type(3) { animation-delay: -2.8s; } .land .pulse:nth-of-type(4) { animation-delay: -4.2s; } .land .pulse:nth-of-type(5) { animation-delay: -5.6s; }
 .end .cta { justify-content: center; margin-top: 28px; }
 footer { padding: 28px 0; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
 footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
@@ -185,7 +258,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   .try { margin-top: 36px; scroll-margin-top: 14px; }
   .scene { width: 100%; min-width: 0; top: auto; bottom: 0; height: 830px; -webkit-mask: linear-gradient(transparent, #000 24%); mask: linear-gradient(transparent, #000 24%); }
   .stage { height: 800px; padding-top: 24px; }
-  .proof .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .show { height: 660px; margin-inline: -8px; } .say { left: 20px; right: 20px; top: 22px; } .dock { left: 10px; right: 10px; bottom: 10px; padding: 10px; border-radius: 20px; }
+  .act { flex-wrap: wrap; } .act p { flex: 1 0 100%; order: -1; font-size: 15px; min-height: 63px; padding: 4px 6px 0; } .act .btn { flex: 1; min-width: 0; }
+  .causes button { gap: 0; } .causes button b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .causes button::after { left: 9px; right: 9px; }
+  .faq .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
 }
 @media (max-width: 720px) {
   .wrap { width: calc(100% - 36px); }
@@ -195,19 +271,28 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   section { padding: 64px 0; }
   .chart { padding: 20px; }
   .cta .btn { flex: 1 1 100%; }
-  .reasons thead { display: none; } .reasons tr { display: block; border-top: 1px solid var(--line); padding: 18px 0; }
-  .reasons td, .reasons td:first-child, .reasons td:nth-child(2) { display: block; width: auto; border: 0; padding: 0 0 6px; }
+  .proof { padding: 64px 0 56px; } .intro { grid-template-columns: 1fr; }
+  .room { height: 290px; } .suspect { padding-bottom: 20px; } .suspect svg { width: 92px; height: 128px; } .plate { min-width: 0; padding: 6px 9px; font-size: 14px; } .plate small { font-size: 12px; }
+  .beam { width: 250px; height: 312px; margin-left: -125px; } .lie { height: 130px; } .read b { font-size: 23px; } .pen::before { width: 10px; }
+  .outcome { flex-wrap: wrap; min-height: 104px; align-content: start; } .outcome b { font-size: 21px; }
+  .facts { grid-template-columns: 1fr auto 14px auto; gap: 14px 10px; align-items: baseline; } .facts div, .facts dd { display: contents; } .facts dt { grid-column: 1; line-height: 1.35; } .facts i { grid-column: 2; } .facts svg.i { grid-column: 3; } .facts em { grid-column: 4; }
+  .facts::before, .facts::after { order: -1; grid-row: 1; justify-self: end; font-size: 14px; color: #b79db0; } .facts::before { content: "Before"; grid-column: 1 / 3; } .facts::after { content: "Paused"; grid-column: 4; }
+  .facts i, .facts em { justify-self: end; font-size: 20px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; } .facts svg.i { width: 14px; height: 14px; margin: 0; align-self: baseline; }
+  .outcome { position: relative; } .outcome .motion { position: absolute; right: 8px; bottom: calc(100% + 24px + 130px + 290px - 48px); }
   .tour { right: 18px; }
 }
+@media (max-width: 360px) { .chips button { font-size: 13px; } .chips i { width: 46px; height: 46px; } .chips::before { top: 22px; } .chips::after { top: 19px; } .checks { grid-template-columns: 1fr; } .link { white-space: nowrap; } .stage { height: 850px; } }
+/* A phone on its side: the 3D scene, its sentence and its buttons fit one screen */
+@media (max-width: 1000px) and (max-height: 500px) { .show { height: max(340px, 100svh - 16px); } .say { top: 14px; } .say h3 { font-size: 28px; } .act { flex-wrap: nowrap; } .act p { flex: 1; order: 0; min-height: 0; padding: 0; } .act .btn { flex: none; min-width: 190px; } .causes { margin-top: 6px; } }
 @media (pointer: coarse), (max-width: 720px) {
-  .brand, .chips button, .panel button, .panel .act button, nav .btn, .tour { min-height: 44px; }
+  .brand, .panel button, .panel .act button, nav .btn, .tour { min-height: 44px; }
   .panel button { padding-inline: 12px; }
   footer a { display: inline-block; padding: 11px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before { animation: none !important; transition: none !important; }
-  .pulse, .tour { display: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .pulse, .tour, .motion { display: none; }
 }
 </style>
 </head>
@@ -265,19 +350,20 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <path class="mid" d="M0 590Q120 520 250 562T520 552T760 560T900 536V800H0z" fill="#b8444f"/>
       <path class="near" d="M0 662Q160 590 330 630T640 618T900 640V800H0z" fill="#722c4a"/>
       <!-- the town: the internet -->
-      <g fill="#4d1e3c"><path d="M770 676v-44h18v-22h14v22h12v-52h20v36h16v-14h22v32h28v42z"/><path d="M822 580l10-18 2 18z"/></g>
-      <g fill="#ffd98a"><path d="M776 640h5v6h-5zM792 618h4v6h-4zM820 590h5v7h-5zM820 608h5v7h-5zM842 626h5v6h-5zM858 612h5v7h-5zM878 646h5v6h-5z"/></g>
+      <g id="town"><g fill="#4d1e3c"><path d="M770 676v-44h18v-22h14v22h12v-52h20v36h16v-14h22v32h28v42z"/><path d="M822 580l10-18 2 18z"/></g>
+      <g fill="#ffd98a"><path d="M776 640h5v6h-5zM792 618h4v6h-4zM820 590h5v7h-5zM820 608h5v7h-5zM842 626h5v6h-5zM858 612h5v7h-5zM878 646h5v6h-5z"/></g></g>
       <path class="home" d="M0 728Q180 664 380 700T900 684V800H0z" fill="#451a3a"/>
       <!-- the house: your Mac -->
-      <g transform="translate(114 0)"><path d="M62 716v-40l42-30 42 30v40z" fill="#2a1029"/><path d="M52 680l52-38 52 38" fill="none" stroke="#2a1029" stroke-width="7" stroke-linejoin="round"/>
+      <g id="house" transform="translate(114 0)"><path d="M62 716v-40l42-30 42 30v40z" fill="#2a1029"/><path d="M52 680l52-38 52 38" fill="none" stroke="#2a1029" stroke-width="7" stroke-linejoin="round"/>
       <path d="M92 682h26v20H92z" fill="#ffd98a"/><path d="M118 646v24" stroke="#2a1029" stroke-width="4"/></g>
       <!-- the mast: your router -->
       <g stroke="#2a1029" stroke-width="4" fill="none" stroke-linecap="round"><path d="M352 636L334 726M352 636L370 726M341 690h22M345 668h14M337 710l28-20M341 690l20-20"/><path d="M590 646v80M576 654h28"/></g>
       <circle cx="352" cy="632" r="6" fill="#ff8a6b"/>
-      <g class="w1"><path class="wire" d="M232 668Q300 700 352 640"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/></g>
-      <g class="w2"><path class="wire" d="M352 640Q470 690 590 650Q690 690 800 676"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/></g>
+      <g class="w1"><path class="wire" d="M232 668Q300 700 352 640"/></g>
+      <g class="w2"><path class="wire" d="M352 640Q470 690 590 650Q690 690 800 676"/></g>
       <path class="front" d="M0 772Q240 722 470 752T900 738V800H0z" fill="#260e27"/>
     </svg>
+    <svg class="dots" viewBox="0 0 900 800" preserveAspectRatio="xMidYMax slice"><g class="w1"><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/></g><g class="w2"><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/></g></svg>
   </div>
   <div class="wrap">
     <div class="copy">
@@ -291,7 +377,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <div class="try">
         <p id="try">Try it. What's wrong tonight?</p>
         <div class="chips" role="group" aria-labelledby="try">
-          <button data-case="app">An app is uploading</button><button data-case="wifi">Weak Wi-Fi</button><button data-case="provider">Provider trouble</button><button data-case="site">One site is down</button><button data-case="fine">Nothing</button>
+          <button data-case="app" aria-label="An app is uploading"><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M12 16V9M9 11.500L12 8.500l3 3"/></svg></i>An app</button>
+          <button data-case="wifi" aria-label="Weak Wi-Fi"><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.500a13 13 0 0 1 18 0M6.500 13.200a8 8 0 0 1 11 0"/><circle cx="12" cy="17.500" r="1.200"/></svg></i>Wi-Fi</button>
+          <button data-case="provider" aria-label="Provider trouble"><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5M16 12h5M10 7l-1.500 10M15.500 7L14 17"/></svg></i>Provider</button>
+          <button data-case="site" aria-label="One site is down"><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5.500 5 11.500 0 17M12 3.500c-5 5.500-5 11.500 0 17"/></svg></i>One site</button>
+          <button data-case="fine" aria-label="Nothing is wrong"><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 12.500l4.500 4.500 9-10"/></svg></i>Nothing</button>
         </div>
       </div>
     </div>
@@ -311,31 +401,67 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 </div>
 
 <section class="proof" id="proof"><div class="wrap">
-  <div><h2>Suspicion is cheap. Culprit gets proof.</h2>
-    <p class="sub">A busy app isn't always the guilty one. So press Pause, and Culprit freezes the app, waits for its leftover data to clear, and measures again.</p>
-    <p class="sub">If your connection recovers, the app stays paused until you say so. Your call can go on while the upload waits.</p></div>
-  <figure class="chart"><h3>A real upload jam, before and after the pause</h3>
-    <div class="m"><b>Fastest reply</b><div><span>Before</span><i style="width:77%"></i><span>880 ms</span></div><div><span>Paused</span><i style="width:3.300%"></i><span>38 ms</span></div></div>
-    <div class="m"><b>9 in 10 replies arrive within</b><div><span>Before</span><i style="width:100%"></i><span>1,137 ms</span></div><div><span>Paused</span><i style="width:9.400%"></i><span>107 ms</span></div></div>
-    <div class="m"><b>Lost on the way</b><div><span>Before</span><i style="width:17%"></i><span>17%</span></div><div><span>Paused</span><i style="width:0"></i><span>0%</span></div></div>
-    <figcaption>One test on one Mac: four large uploads at once, over a phone hotspot.</figcaption></figure>
+  <div class="intro"><h2>Suspicion is cheap. Culprit gets proof.</h2>
+    <p class="sub">A busy app isn't always the guilty one. So you pause a suspect, and Culprit measures again. Pick one and watch the line.</p></div>
+  <div class="room" id="room"><div class="beam" id="beam"></div><div class="suspects" role="group" aria-label="Suspects">
+      <button class="suspect" data-k="safari" aria-label="Pause Safari">
+        <svg viewBox="0 0 148 178" aria-hidden="true"><g><g class="skin">
+          <path d="M52 138v26M96 138v26" stroke="#1c86c4" stroke-width="11" stroke-linecap="round"/><path d="M42 170h19M87 170h19" stroke="#120716" stroke-width="12" stroke-linecap="round"/>
+          <rect x="16" y="22" width="116" height="122" rx="32" fill="#1c86c4"/><path d="M48 22h52a32 32 0 0 1 32 32v6a32 32 0 0 0-32-28H48a32 32 0 0 0-32 28v-6a32 32 0 0 1 32-32z" fill="#fff" opacity=".22"/>
+          <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="74" cy="113" r="17"/><path d="M82 105l-5 11-11 5 5-11z" fill="#fff" stroke-width="2"/></g>
+          <g class="eyes"><circle cx="53" cy="64" r="15" fill="#fff"/><circle cx="95" cy="64" r="15" fill="#fff"/><g class="pupils" fill="#1d0f23"><circle cx="53" cy="64" r="6.500"/><circle cx="95" cy="64" r="6.500"/></g></g>
+          <path class="lids" d="M40 65q13 9 26 0M82 65q13 9 26 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+          <path class="sweat" d="M118 34q8 11 0 15-8-4 0-15z" fill="#bfe6ff"/></g>
+          <g class="halt"><circle cx="126" cy="26" r="21" fill="#fff7ec"/><path d="M120 18v16M132 18v16" stroke="#2a1631" stroke-width="6" stroke-linecap="round"/></g></svg>
+        <span class="plate">Safari<small>↓ 1.2 Mbps</small></span></button>
+      <button class="suspect guilty" data-k="mail" aria-label="Pause Mail">
+        <svg viewBox="0 0 148 178" aria-hidden="true"><g><g class="skin">
+          <path d="M52 138v26M96 138v26" stroke="#2f6fe0" stroke-width="11" stroke-linecap="round"/><path d="M42 170h19M87 170h19" stroke="#120716" stroke-width="12" stroke-linecap="round"/>
+          <rect x="16" y="22" width="116" height="122" rx="32" fill="#2f6fe0"/><path d="M48 22h52a32 32 0 0 1 32 32v6a32 32 0 0 0-32-28H48a32 32 0 0 0-32 28v-6a32 32 0 0 1 32-32z" fill="#fff" opacity=".22"/>
+          <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 98h48v30H50zM51 100l23 17 23-17"/></g>
+          <g class="eyes"><circle cx="53" cy="64" r="15" fill="#fff"/><circle cx="95" cy="64" r="15" fill="#fff"/><g class="pupils" fill="#1d0f23"><circle cx="53" cy="64" r="6.500"/><circle cx="95" cy="64" r="6.500"/></g></g>
+          <path class="lids" d="M40 65q13 9 26 0M82 65q13 9 26 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+          <path class="sweat" d="M118 34q8 11 0 15-8-4 0-15z" fill="#bfe6ff"/></g>
+          <g class="halt"><circle cx="126" cy="26" r="21" fill="#fff7ec"/><path d="M120 18v16M132 18v16" stroke="#2a1631" stroke-width="6" stroke-linecap="round"/></g></svg>
+        <span class="plate">Mail<small>↑ 15 Mbps</small></span></button>
+      <button class="suspect" data-k="music" aria-label="Pause Music">
+        <svg viewBox="0 0 148 178" aria-hidden="true"><g><g class="skin">
+          <path d="M52 138v26M96 138v26" stroke="#d63a55" stroke-width="11" stroke-linecap="round"/><path d="M42 170h19M87 170h19" stroke="#120716" stroke-width="12" stroke-linecap="round"/>
+          <rect x="16" y="22" width="116" height="122" rx="32" fill="#d63a55"/><path d="M48 22h52a32 32 0 0 1 32 32v6a32 32 0 0 0-32-28H48a32 32 0 0 0-32 28v-6a32 32 0 0 1 32-32z" fill="#fff" opacity=".22"/>
+          <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M64 124v-24l22-5v24"/><circle cx="58.500" cy="124" r="5.500" fill="#fff"/><circle cx="80.500" cy="119" r="5.500" fill="#fff"/></g>
+          <g class="eyes"><circle cx="53" cy="64" r="15" fill="#fff"/><circle cx="95" cy="64" r="15" fill="#fff"/><g class="pupils" fill="#1d0f23"><circle cx="53" cy="64" r="6.500"/><circle cx="95" cy="64" r="6.500"/></g></g>
+          <path class="lids" d="M40 65q13 9 26 0M82 65q13 9 26 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+          <path class="sweat" d="M118 34q8 11 0 15-8-4 0-15z" fill="#bfe6ff"/></g>
+          <g class="halt"><circle cx="126" cy="26" r="21" fill="#fff7ec"/><path d="M120 18v16M132 18v16" stroke="#2a1631" stroke-width="6" stroke-linecap="round"/></g></svg>
+        <span class="plate">Music<small>↓ 0.3 Mbps</small></span></button>
+  </div></div>
+  <div class="lie" aria-hidden="true"><canvas id="lie"></canvas><div class="read"><b>880 ms</b>Fastest reply</div><i class="pen"></i></div>
+  <div class="outcome"><div><b id="outcome">Three suspects, one slow connection.</b><span id="because">Which one would you pause?</span></div><button class="motion" hidden></button></div>
+  <dl class="facts" id="facts"><div><dt>Fastest reply</dt><dd><i><span class="sr">Before: </span>880 ms</i><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg><em><span class="sr">Paused: </span>38 ms</em></dd></div><div><dt>9 in 10 replies arrive within</dt><dd><i><span class="sr">Before: </span>1,137 ms</i><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg><em><span class="sr">Paused: </span>107 ms</em></dd></div><div><dt>Lost on the way</dt><dd><i><span class="sr">Before: </span>17%</i><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg><em><span class="sr">Paused: </span>0%</em></dd></div></dl>
+  <p class="note">Numbers from one real test on one Mac: four large uploads at once, over a phone hotspot. The suspects and the moving line are an illustration.</p>
 </div></section>
 
 <section id="reasons"><div class="wrap">
-  <h2>Seven ways to be slow. Seven different fixes.</h2>
-  <table class="reasons"><thead><tr><th scope="col">What it tells you</th><th scope="col">How it knows</th><th scope="col">What you do</th></tr></thead><tbody>
-    <tr><td>An app is filling your connection</td><td>Replies slow down while one app makes up at least half the traffic.</td><td>Pause it, right from the panel.</td></tr>
-    <tr><td>This network wants you to sign in</td><td>Apple's test page is replaced by another one, and no site answers.</td><td>Open the sign-in page, right from the panel.</td></tr>
-    <tr><td>Your Wi-Fi is weak here</td><td>Data gets lost before the router, and the signal is low.</td><td>Move closer.</td></tr>
-    <tr><td>It's between you and your router</td><td>Same losses, but the signal is good.</td><td>Restart the router, or try a cable.</td></tr>
-    <tr><td>It's beyond your router</td><td>The router answers fast, the internet doesn't, and no app explains it.</td><td>Send your provider the report.</td></tr>
-    <tr><td>Site names are slow to look up</td><td>The connection is fine, but lookups take over half a second.</td><td>Try another DNS server.</td></tr>
-    <tr><td>It's only one site</td><td>Google, GitHub and Apple are tried. One fails, the others answer.</td><td>Wait. It isn't you.</td></tr>
-  </tbody></table>
+  <div class="intro"><h2>Seven ways to be slow. Seven different fixes.</h2>
+    <p class="sub" style="margin: 0">Your Mac, your router, the internet. Culprit finds where the line breaks and tells you what to do about it.</p></div>
+  <div class="show" id="show"><canvas id="world" aria-hidden="true"></canvas>
+    <div class="say"><h3><span class="what">An app is filling your connection.</span><span class="cure">Pause it.</span></h3></div>
+    <div class="dock">
+      <div class="act"><button class="btn" id="cure">Pause Mail</button><p id="how">Replies slow down while one app makes up at least half the traffic.</p><button class="motion" hidden></button></div>
+      <ol class="causes" id="causes">
+        <li><button data-k="app" data-title="An app is filling your connection." data-cure="Pause it." data-act="Pause Mail" data-after="Mail is paused, so everything else gets through."><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M12 16V9M9 11.500L12 8.500l3 3"/></svg><b>An app</b></button><p class="sr">An app is filling your connection. How it knows: Replies slow down while one app makes up at least half the traffic. What you do: Pause it, right from the panel.</p></li>
+        <li><button data-k="wifi" data-title="Your Wi-Fi is weak here." data-cure="Move closer." data-act="Move closer" data-after="Closer to the router, nothing gets lost on the way."><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.500a13 13 0 0 1 18 0M6.500 13.200a8 8 0 0 1 11 0"/><circle cx="12" cy="17.500" r="1.200"/></svg><b>Wi-Fi</b></button><p class="sr">Your Wi-Fi is weak here. How it knows: Data gets lost before the router, and the signal is low. What you do: Move closer.</p></li>
+        <li><button data-k="router" data-title="It’s between you and your router." data-cure="Restart it." data-act="Restart the router" data-after="A fresh start, and everything gets through again."><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="18" height="7" rx="2.500"/><path d="M7 13L5.500 5M17 13l1.500-8M7.500 16.500h.01M11 16.500h.01"/></svg><b>Router</b></button><p class="sr">It’s between you and your router. How it knows: Same losses, but the signal is good. What you do: Restart the router, or try a cable.</p></li>
+        <li><button data-k="signin" data-title="This network wants you to sign in." data-cure="Open its page." data-act="Open the sign-in page" data-after="You’re signed in, and the way is open."><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg><b>Sign-in</b></button><p class="sr">This network wants you to sign in. How it knows: Apple's test page is replaced by another one, and no site answers. What you do: Open the sign-in page, right from the panel.</p></li>
+        <li><button data-k="provider" data-title="It’s beyond your router." data-cure="Send the proof." data-act="Send the report" data-after="Your provider knows where to look. The repair is on them."><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5M16 12h5M10 7l-1.500 10M15.500 7L14 17"/></svg><b>Provider</b></button><p class="sr">It’s beyond your router. How it knows: The router answers fast, the internet doesn't, and no app explains it. What you do: Send your provider the report.</p></li>
+        <li><button data-k="dns" data-title="Site names are slow to look up." data-cure="Switch DNS." data-act="Try another DNS server" data-after="Names are found right away, so pages start at once."><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20 20"/></svg><b>Site names</b></button><p class="sr">Site names are slow to look up. How it knows: The connection is fine, but lookups take over half a second. What you do: Try another DNS server.</p></li>
+        <li><button data-k="site" data-title="It’s only one site." data-cure="It isn’t you." data-act="Wait" data-after="It’s back, and you didn’t have to change a thing."><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5.500 5 11.500 0 17M12 3.500c-5 5.500-5 11.500 0 17"/></svg><b>One site</b></button><p class="sr">It’s only one site. How it knows: Google, GitHub and Apple are tried. One fails, the others answer. What you do: Wait. It isn't you.</p></li>
+      </ol>
+    </div></div>
 </div></section>
 
 <section class="private"><div class="wrap">
-  <h2>It watches your connection. Nobody watches you.</h2>
+  <h2><span class="line">It watches your connection.</span> <span class="line">Nobody watches you.</span></h2>
   <p class="sub">Culprit has no account, no analytics and no server. Results stay on your Mac.</p>
   <ul><li><b>It sees amounts, not content</b>How much each app sends and receives. Never what, or to whom.</li>
   <li><b>It only runs when asked</b>A check starts when you open the panel, press Check again or pause an app.</li>
@@ -352,8 +478,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   </div>
 </div></section>
 
-<section class="end"><div class="wrap"><h2>Next time it's slow, know why.</h2>
-  <div class="cta"><a class="btn dark" href="https://github.com/elattariyassine/culprit/releases/latest/download/Culprit.zip"><svg class="i" aria-hidden="true"><use href="#dl"/></svg>Download for Mac</a></div></div></section>
+<section class="end"><div class="wrap"><h2><span class="line">Next time it's slow,</span> <span class="line">know why.</span></h2>
+  <div class="cta"><a class="btn dark" href="https://github.com/elattariyassine/culprit/releases/latest/download/Culprit.zip"><svg class="i" aria-hidden="true"><use href="#dl"/></svg>Download for Mac</a></div></div>
+  <svg class="land" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 150L120 84 210 128 360 40 470 118 590 70 760 146 900 62 1030 132 1180 50 1300 120 1440 78V300H0z" fill="#e8705a"/>
+    <path d="M0 176Q240 96 480 160T900 150T1440 150V300H0z" fill="#b8444f"/>
+    <path d="M0 214Q260 150 560 196T1080 186T1440 196V300H0z" fill="#722c4a"/>
+    <use href="#house" x="-16" y="-492"/><use href="#town" x="490" y="-488"/>
+    <path d="M0 236Q300 196 640 232T1440 176V300H0z" fill="#451a3a"/>
+    <g stroke="#2a1029" stroke-width="4" fill="none" stroke-linecap="round"><path d="M610 126L592 236M610 126L628 236M599 190h22M603 160h14M595 216l28-26M599 190l20-22"/><path d="M1010 136v84M996 146h28"/></g>
+    <circle cx="610" cy="122" r="6" fill="#ff8a6b"/>
+    <path class="wire" d="M202 176Q420 262 610 128Q820 236 1010 140Q1160 210 1302 168"/>
+    <path d="M0 274Q360 238 760 268T1440 250V300H0z" fill="#260e27"/>
+  </svg><svg class="land dots" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/><circle class="pulse" r="4.500"/></svg></section>
 </main>
 <footer><div class="wrap"><span>Culprit, by <a href="https://www.elattariyassine.me">Yassine EL ATTARI</a>. <a href="https://github.com/elattariyassine/culprit">Source on GitHub</a></span><a href="https://portwatch.elattariyassine.me">Also by me: Portwatch, for localhost ports</a></div></footer>
 
@@ -404,7 +541,9 @@ function draw(name, busy) {
     </div>
     <div class="foot"><button data-do="copy">${icon('copy')}Copy report</button></div>`;
   if (focused) (panel.querySelector('.act button') || panel).focus({ preventScroll: true });
-  for (const b of document.querySelectorAll('.chips button')) b.setAttribute('aria-pressed', b.dataset.case === (name === 'proven' ? 'app' : name));
+  const picks = [...document.querySelectorAll('.chips button')], n = picks.findIndex(b => b.dataset.case === (name === 'proven' ? 'app' : name)), line = $('.chips');
+  picks.forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+  line.dataset.at = n; line.style.setProperty('--at', n); line.style.setProperty('--tone', name === 'fine' ? '#2f8f63' : 'var(--coral)');
 }
 const link = l => `<div class="link ${l[0]}">${l[1]}<i></i><small>${l[2]}</small></div>`;
 
@@ -451,7 +590,7 @@ async function act(task) {
   stop(); started = true;
   try { await task(begin()); $('#say').textContent = CASES[current].title + ' ' + CASES[current].text; } catch (e) { if (e !== 'stopped') throw e; }
 }
-$('.chips').addEventListener('click', e => { const name = e.target.dataset.case; if (!name) return;
+$('.chips').addEventListener('click', e => { const name = e.target.closest('button')?.dataset.case; if (!name) return;
   // Stacked layout: bring the buttons to the top so the panel they change is on screen
   if (matchMedia('(max-width: 1000px)').matches && panel.getBoundingClientRect().bottom > innerHeight) $('.try').scrollIntoView();
   act(step => check(name, step, 1300));
@@ -483,6 +622,151 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     else if (!e.isIntersecting && touring) { job++; cursor.classList.remove('on', 'press'); }
   }, { threshold: .3 }).observe(panel);
 }
+
+/* ---- Shared by the two scenes below: they run only on screen, and one switch stops both ---- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, scenes = [], switches = document.querySelectorAll('.motion');
+let still = false, last = 0;
+const sleeper = new IntersectionObserver(es => { for (const e of es) e.target.classList.toggle('asleep', !e.isIntersecting); });
+for (const x of [hero, $('.proof'), $('.end')]) sleeper.observe(x);
+document.body.classList.add('live');
+function label() { document.body.classList.toggle('still', still); for (const b of switches) { b.hidden = false; b.textContent = still ? 'Play motion' : 'Stop motion'; } }
+for (const b of switches) b.addEventListener('click', () => { still = !still; label(); wake(); });
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000), on = scenes.filter(x => x.seen);
+  if (still || calm || !on.length) { last = 0; return; }
+  last = now; for (const x of on) x.step(dt);
+  requestAnimationFrame(frame);
+}
+function wake() { if (!last && !still && !calm) { last = performance.now(); requestAnimationFrame(frame); } }
+function scene(el, step, enter) {
+  const x = { step, seen: false }; scenes.push(x);
+  new IntersectionObserver(es => { const e = es.at(-1); x.seen = e.isIntersecting; if (x.seen) wake(); if (e.intersectionRatio > .5) enter?.(); }, { threshold: [0, .52] }).observe(el);
+}
+label();
+
+/* ---- The lineup ---- */
+const room = $('#room'), beam = $('#beam'), suspects = [...document.querySelectorAll('.suspect')], lie = $('#lie'), strip = lie.parentElement, readout = $('.read b'), pen = $('.pen'), ink = lie.getContext('2d'), facts = $('#facts');
+const nameOf = el => el.querySelector('.plate').firstChild.textContent;
+let trial = 0, tried = false, guilty = 1, aim = 1, clock = 0, trace = [], marks = [], reading = 880;
+const tellCase = (a, b) => { $('#outcome').textContent = a; $('#because').textContent = b; };
+function light(el) {
+  suspects.forEach(x => x.classList.toggle('lit', x === el));
+  const a = el.getBoundingClientRect(), b = room.getBoundingClientRect(); beam.style.setProperty('--x', `${a.left - b.left + a.width / 2}px`);
+}
+const wave = t => (Math.sin(t * 7.3) + Math.sin(t * 11.9 + 1) + Math.sin(t * 19 + 2) + Math.sin(t * 31)) / 4;
+const sampleAt = t => guilty * (.56 + .46 * wave(t)) + (1 - guilty) * (.07 + .035 * wave(t * .8));
+/** The lie detector: a long sheet of paper slides left, and each frame adds only the newest bit of line. */
+const SPEED = 92; let W = 0, H = 0, tip = 0, sheet = 0, origin = 0, nib = [0, 0], shown = '';
+const px = t => (t - origin) * SPEED, high = v => H - 20 - v * (H - 44);
+function stamp([t, name, good]) { ink.fillStyle = good ? '#1f7a50' : '#8a7480'; ink.fillRect(px(t), 0, 2, H); ink.fillText(name, px(t) + 8, 18); }
+function mark(name, good) { marks.push([clock, name, good]); stamp(marks.at(-1)); }
+/** A fresh sheet with everything still in view, after a resize or a jump. */
+function newSheet() {
+  W = strip.clientWidth; H = strip.clientHeight; const d = Math.min(2, devicePixelRatio || 1), read = Math.max(126, Math.min(170, W * .32));
+  tip = W - read; strip.style.setProperty('--read', `${read}px`); sheet = Math.ceil(W / 15) * 30; origin = clock - tip / SPEED;
+  lie.width = sheet * d; lie.height = H * d; lie.style.width = `${sheet}px`; ink.scale(d, d); ink.font = '600 13px -apple-system, system-ui, sans-serif';
+  marks = marks.filter(m => px(m[0]) > -160); marks.forEach(stamp);
+  ink.lineWidth = 2.6; ink.lineJoin = ink.lineCap = 'round'; ink.strokeStyle = '#2a1631'; ink.beginPath(); trace.forEach(([t, v], i) => ink[i ? 'lineTo' : 'moveTo'](px(t), high(v))); ink.stroke();
+  nib = trace.at(-1); drawLie(0);
+}
+function drawLie(dt) {
+  clock += dt; guilty += (aim - guilty) * Math.min(1, dt * 2.6); if (Math.abs(aim - guilty) < .004) guilty = aim;
+  reading += ((aim ? 880 : 38) - reading) * Math.min(1, dt * 3.2);
+  if (dt) {
+    const next = [clock, sampleAt(clock)]; trace.push(next); while (px(clock) - px(trace[0][0]) > W) trace.shift();
+    ink.beginPath(); ink.moveTo(px(nib[0]), high(nib[1])); ink.lineTo(px(next[0]), high(next[1])); ink.stroke(); nib = next;
+    if (px(clock) > sheet - 180) newSheet();
+  }
+  const y = high(nib[1]), lean = Math.atan2((H / 2 - y) * (W < 600 ? .15 : .6), W < 600 ? 9 : 24), ms = `${Math.round(reading)} ms`;
+  lie.style.transform = `translate3d(${tip - px(clock)}px, 0, 0)`; pen.style.transform = `translate3d(0, ${y}px, 0) rotate(${lean}rad)`;
+  if (ms !== shown) readout.textContent = shown = ms; strip.classList.toggle('calm', guilty <= .5);
+}
+/** Reduced motion or stopped: draw the end state at once instead of rolling the paper. */
+const settle = () => { if (calm || still) { trace = []; for (let i = 0; i < 700; i++) { guilty = aim; trace.push([clock + i / 60, sampleAt(clock + i / 60)]); } clock += 700 / 60; reading = aim ? 880 : 38; newSheet(); } };
+async function question(el, step) {
+  const name = nameOf(el), isIt = el.classList.contains('guilty');
+  for (const x of suspects) x.classList.remove('paused', 'caught'); el.classList.remove('cleared');
+  if (!aim) { aim = 1; settle(); }
+  light(el); tellCase(`${name} is the suspect.`, isIt ? "It's sending a lot. That's suspicion, not proof." : "It's busy too. That's suspicion, not proof."); await step(1500);
+  el.classList.add('paused'); mark(`${name} paused`, isIt); tellCase(`${name} is paused. Measuring again…`, "If the connection recovers without it, that's the cause.");
+  if (isIt) { await step(700); aim = 0; settle(); await step(1900); el.classList.add('caught'); facts.classList.add('known'); el.setAttribute('aria-label', 'Resume Mail'); tellCase('It was Mail.', 'The connection recovered as soon as Mail stopped. It stays paused until you say so.'); }
+  else { await step(2400); el.classList.remove('paused'); el.classList.add('cleared'); mark(`${name} runs on`); tellCase(`Not ${name}.`, "Pausing it didn't help, so it's running again."); }
+}
+const court = () => { const id = ++trial; return async ms => { await wait(ms); if (id !== trial) throw 'stopped'; }; };
+const hush = e => { if (e !== 'stopped') throw e; };
+async function autoTrial() { if (tried || calm) return; tried = true; const step = court(); try { await step(900); await question(suspects[0], step); await step(2200); await question(suspects[1], step); } catch (e) { hush(e); } }
+for (const el of suspects) el.addEventListener('click', async () => {
+  tried = true; const step = court(), free = el.classList.contains('caught');
+  suspects[1].setAttribute('aria-label', 'Pause Mail');
+  try {
+    if (free) { el.classList.remove('paused', 'caught'); aim = 1; settle(); mark('Mail resumed'); tellCase('Mail is running again.', 'And the connection is jammed again.'); }
+    else await question(el, step);
+    $('#say').textContent = $('#outcome').textContent + ' ' + $('#because').textContent;
+  } catch (e) { hush(e); }
+});
+// The suspects keep an eye on the pointer
+let looking = false;
+if (!calm) addEventListener('pointermove', e => {
+  if (!scenes[0].seen || still || looking) return; looking = true;
+  requestAnimationFrame(() => {
+    looking = false; const boxes = suspects.map(el => el.getBoundingClientRect());
+    suspects.forEach((el, i) => { const q = boxes[i], dx = e.clientX - q.left - q.width / 2, dy = e.clientY - q.top - q.height * .5, n = Math.hypot(dx, dy) || 1, k = Math.min(1, n / 160) * 7; el.querySelector('.pupils').setAttribute('transform', `translate(${dx / n * k} ${dy / n * k})`); });
+  });
+}, { passive: true });
+light(suspects[0]);
+new ResizeObserver(() => { light(suspects.find(x => x.classList.contains('lit'))); if (calm) settle(); else newSheet(); }).observe(room);
+for (let i = 0; i < 700; i++) { clock += 1 / 60; trace.push([clock, sampleAt(clock)]); }
+newSheet();
+if (calm) facts.classList.add('known');
+scene(room.parentElement, drawLie); new IntersectionObserver(([e]) => { if (e.isIntersecting) autoTrial(); }, { threshold: .6 }).observe(room);
+
+/* ---- Seven causes ---- */
+const show = $('#show'), causes = [...document.querySelectorAll('#causes button')], cure = $('#cure'), BREAK = 5.5, HEALED = 4.5;
+let at = 0, fixed = false, auto = !calm, held = 0, world = null, canvas = $('#world');
+const picked = () => causes[at].dataset, howOf = b => b.parentElement.querySelector('.sr').textContent.match(/How it knows: (.*) What you do:/)[1];
+const refresh = () => { if (world && (calm || still)) world.still(); };
+function tell(i, byHand) {
+  at = (i + 7) % 7; fixed = false; held = 0; if (byHand) auto = false;
+  const d = picked(); $('#causes').style.setProperty('--at', at); show.classList.remove('fixed', 'swap'); void show.offsetWidth; show.classList.add('swap');
+  causes.forEach((b, n) => { b.setAttribute('aria-current', n === at ? 'step' : 'false'); b.style.setProperty('--p', 0); });
+  $('.what').textContent = d.title; $('.cure').textContent = d.cure; cure.textContent = d.act; $('#how').textContent = howOf(causes[at]);
+  world?.show(d.k, d.title, howOf(causes[at])); refresh();
+}
+function mend(byHand) {
+  fixed = true; held = 0; if (byHand) { auto = false; $('#say').textContent = picked().after; causes[at].style.setProperty('--p', 0); }
+  show.classList.add('fixed'); cure.textContent = 'Break it again'; $('#how').textContent = picked().after; world?.fix(picked().after); refresh();
+}
+causes.forEach((b, i) => b.addEventListener('click', () => { tell(i, true); $('#say').textContent = `${picked().title} ${howOf(b)}`; }));
+cure.addEventListener('click', () => fixed ? tell(at, true) : mend(true));
+for (const b of switches) b.addEventListener('click', refresh);
+function play(dt) {
+  if (!world) return; world.step(dt); if (!auto) return;
+  held += dt; causes[at].style.setProperty('--p', Math.min(1, (held + (fixed ? BREAK : 0)) / (BREAK + HEALED)));
+  if (!fixed && held > BREAK) mend(); else if (fixed && held > HEALED) tell(at + 1);
+}
+show.addEventListener('pointermove', e => { const r = show.getBoundingClientRect(); world?.point((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1); });
+// Raise the number whenever scene.js changes: a browser holding an older copy would show no picture
+const SCENE = './scene.js?v=3';
+/** The 3D scene on its own thread, or on this one in browsers that can't do that. */
+async function openWorld() {
+  let thread; if (canvas.transferControlToOffscreen && window.Worker) try {
+    thread = new Worker(SCENE, { type: 'module' }), far = canvas.transferControlToOffscreen();
+    await new Promise((ok, no) => { const silent = setTimeout(() => no(Error('no answer')), 6000); thread.onmessage = e => { clearTimeout(silent); if (e.data === 'ready') ok(); else if (e.data !== 'loaded') no(Error(e.data)); }; thread.onerror = () => no(Error('no thread')); thread.postMessage(['start', far, calm, devicePixelRatio], [far]); });
+    return Object.fromEntries(['show', 'fix', 'point', 'size', 'step', 'still'].map(k => [k, (...a) => thread.postMessage([k, ...a])]));
+  } catch { thread?.terminate(); const fresh = canvas.cloneNode(); canvas.replaceWith(fresh); canvas = fresh; } // a canvas can be handed over only once
+  const made = (await import(SCENE)).createWorld(canvas, calm, devicePixelRatio); await made.ready(); return made;
+}
+// The 3D part is fetched only when the reader gets near it. Without it, the words and buttons still work.
+new IntersectionObserver(async (es, me) => {
+  if (!es.at(-1).isIntersecting) return; me.disconnect();
+  try {
+    const made = await openWorld(), d = picked();
+    made.show(d.k, d.title, howOf(causes[at])); if (fixed) made.fix(d.after);
+    new ResizeObserver(() => { made.size(canvas.clientWidth, canvas.clientHeight); still || calm ? refresh() : made.step(0); }).observe(canvas);
+    world = made; made.size(canvas.clientWidth, canvas.clientHeight); made.step(0); refresh(); show.classList.add('ready');
+  } catch (e) { console.info('Culprit: no 3D here.', e.message); }
+}, { rootMargin: '900px' }).observe(show);
+tell(0); scene(show, play);
 </script>
 </body>
 </html>
